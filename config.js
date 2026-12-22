@@ -1,2 +1,8 @@
-// Número oficial da AfroLinda com DDI e DDD, somente dígitos.
-const WHATSAPP='5519992572891';
+// Configurações oficiais da AfroLinda
+
+const WHATSAPP = '5519992572891';
+
+// Conexão com o Supabase
+const SUPABASE_URL = 'https://zojpcygiiozjtxkjyrfa.supabase.co';
+
+const SUPABASE_ANON_KEY = 'sb_publishable_0NVXQKePwPrUbjw-LBOtpA_lWcsBwpk';

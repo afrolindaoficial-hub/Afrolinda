@@ -6,3 +6,5 @@ const WHATSAPP = '5519992572891';
 const SUPABASE_URL = 'https://zojpcygiiozjtxkjyrfa.supabase.co';
 
 const SUPABASE_ANON_KEY = 'sb_publishable_0NVXQKePwPrUbjw-LBOtpA_lWcsBwpk';
+// Área administrativa AfroLinda
+const ADMIN_URL = './admin.html';

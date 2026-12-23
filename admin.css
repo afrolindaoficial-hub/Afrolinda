@@ -18,3 +18,5 @@
 .cropActions button{padding:8px 13px}
 .cropActions .ghost{font-size:13px}
 @media(max-width:600px){.photoEditorDialog{padding:14px}.cropStage{height:52vh}.cropActions button{flex:1}}
+
+.siteImageRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.siteImageItem{border:1px solid var(--line);border-radius:13px;padding:12px;display:grid;gap:10px}.siteImageItem img{width:100%;height:150px;object-fit:cover;border-radius:9px;margin-top:8px;background:#f3e5d8}.siteImageItem label{font-size:12px}.siteImageItem input{font-size:12px}

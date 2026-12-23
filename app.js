@@ -17,6 +17,7 @@ const norm = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowe
 let P = [];
 let C = [];
 let ALL = [];
+let CATS = [];
 let cart = [];
 
 const P_ = i => ALL.find(x => x.n === i.n);
@@ -59,6 +60,7 @@ async function carregarSupabase() {
 
   const produtos = await prodRes.json();
   const categorias = await catRes.json();
+  CATS = categorias;
 
   if (!produtos.length) throw new Error('Catálogo do Supabase vazio');
 
@@ -372,12 +374,14 @@ function montarLoja() {
 
   draw();
 
-  $('#banners').innerHTML = [...new Set(P.map(x => x.c))].map(c =>
-    `<button data-cat="${c}">
-      <img src="${P.find(x => x.c === c).f}" alt="">
+  $('#banners').innerHTML = [...new Set(P.map(x => x.c))].map(c => {
+    const categoria = CATS.find(item => item.name === c);
+    const foto = categoria?.image_url || P.find(x => x.c === c)?.f || '';
+    return `<button data-cat="${c}">
+      ${foto ? `<img src="${foto}" alt="">` : ''}
       <span>${c}</span>
-    </button>`
-  ).join('');
+    </button>`;
+  }).join('');
 
   $('#banners').onclick = e => {
     const b = e.target.closest('[data-cat]');

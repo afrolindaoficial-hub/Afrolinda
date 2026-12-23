@@ -475,3 +475,9 @@ header img,footer img{border-radius:50%}
  #manifesto .manifesto-slide.manifesto-final .final-slogan{font-size:1.35rem!important;line-height:1.2!important}
  #manifesto .manifesto-slide.manifesto-final>.b{font-size:.9rem!important;padding:10px 18px!important}
 }
+
+.catalogo-topo{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.catalogo-topo h2{margin:0}
+.catalogo-topo h2::after{margin-bottom:12px}
+#compartilhar-catalogo{white-space:nowrap}
+@media(max-width:650px){.catalogo-topo{flex-direction:column;gap:8px}.catalogo-topo h2::after{margin:8px auto 8px}}

@@ -65,8 +65,6 @@ async function carregarSupabase() {
   const mapaCategorias = {};
   categorias.forEach(c => { mapaCategorias[c.id] = c.name; });
 
-  const cuidados = /pomada|finalizador|mousse|cosmetico|cosmético|pente|escova|baby hair|cetim|esponja|acessorio|acessório|masculino/i;
-
   const itens = produtos.map(p => {
     const categoria = mapaCategorias[p.category_id] || p.category || 'Outros';
     const imagens = Array.isArray(p.images) ? p.images : [];
@@ -87,9 +85,9 @@ async function carregarSupabase() {
     };
   });
 
-  P = itens.filter(x => !cuidados.test(x.c));
-  C = itens.filter(x => cuidados.test(x.c));
-  ALL = [...P, ...C];
+  P = itens;
+  C = [];
+  ALL = itens;
 }
 
 function total() {
@@ -216,17 +214,44 @@ const card = (x, txt) => {
     </button>
   </article>`;
 };
+function subcategoria(x) {
+  const n = norm(x.n);
+  if (x.c === 'Lace / Wig') return 'Repartição fixa';
+  if (x.c === 'Entrelace / Cabelo na Tela') {
+    if (['delicia','marli'].includes(n)) return 'Bioproteína';
+    if (['goivo','maya'].includes(n)) return 'Orgânico';
+    return 'Bio / BioFibra';
+  }
+  if (x.c === 'Crochet Braids / Cabelo sem Tela') return 'Orgânico';
+  return '';
+}
+
 function filtros(chips, lista, arr, txt, extra) {
   let cat = 'Todos';
+  let sub = 'Todas';
   const el = $(chips);
+  let subEl = document.querySelector('#subchips');
+  if (!subEl) {
+    subEl = document.createElement('div');
+    subEl.id = 'subchips';
+    subEl.className = 'row';
+    el.after(subEl);
+  }
 
   const run = () => {
     el.innerHTML = ['Todos', ...new Set(arr.map(x => x.c))]
       .map(c => `<button class="chip${c === cat ? ' on' : ''}">${c}</button>`)
       .join('');
 
+    const subs = cat === 'Todos' ? [] : [...new Set(arr.filter(x => x.c === cat).map(subcategoria).filter(Boolean))];
+    subEl.innerHTML = subs.length
+      ? ['Todas', ...subs].map(s => `<button class="chip${s === sub ? ' on' : ''}" data-sub="${s}">${s}</button>`).join('')
+      : '';
+
     const r = arr.filter(x =>
-      (cat === 'Todos' || x.c === cat) && (!extra || extra(x))
+      (cat === 'Todos' || x.c === cat) &&
+      (sub === 'Todas' || subcategoria(x) === sub) &&
+      (!extra || extra(x))
     );
 
     $(lista).innerHTML = r.map(x => card(x, txt)).join('') ||
@@ -236,12 +261,19 @@ function filtros(chips, lista, arr, txt, extra) {
   el.onclick = e => {
     if (e.target.matches('.chip')) {
       cat = e.target.textContent;
+      sub = 'Todas';
+      run();
+    }
+  };
+  subEl.onclick = e => {
+    if (e.target.matches('[data-sub]')) {
+      sub = e.target.dataset.sub;
       run();
     }
   };
 
   run();
-  return () => { cat = 'Todos'; run(); };
+  return () => { cat = 'Todos'; sub = 'Todas'; run(); };
 }
 
 let reset;
@@ -262,7 +294,6 @@ function montarLoja() {
   cart = salvo.filter(i => P_(i) && Number(i.q) > 0);
 
   cat();
-  filtros('#chips2', '#lista2', C, 'Adicionar ao pedido');
 
   function refilter() {
     const on = $('#chips .on')?.textContent;

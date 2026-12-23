@@ -1,5 +1,6 @@
 (() => {
- const { createClient } = supabase;
+ if (!window.supabase || !window.supabase.createClient) { const m=document.getElementById('loginError'); if(m)m.textContent='O serviço de autenticação não carregou. Reabra esta página ou tente outra conexão.'; throw new Error('Supabase client library did not load'); }
+ const { createClient } = window.supabase;
  const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
  const $ = id => document.getElementById(id);
  let products=[], categories=[], toastTimer;

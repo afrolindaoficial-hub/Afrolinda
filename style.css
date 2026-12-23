@@ -199,3 +199,94 @@ header img,footer img{border-radius:50%}
  .manifesto-controls>button{width:34px;min-height:32px;font-size:1.35rem}
 }
 @media(prefers-reduced-motion:reduce){.manifesto-slide,.said::after,.answer{transition:none!important}.said::after{transform:scaleX(1) rotate(-5deg)}.answer{opacity:1;transform:none}}
+
+
+/* Manifesto: fotografia completa com frases sobrepostas */
+@media(max-width:860px){
+ #manifesto .manifesto-stage{
+   height:clamp(340px,105vw,410px)!important;
+   max-height:410px!important;
+   min-height:340px!important;
+   aspect-ratio:auto!important;
+   overflow:hidden!important;
+ }
+ #manifesto .manifesto-slide{
+   display:block!important;
+   position:absolute!important;
+   inset:0!important;
+ }
+ #manifesto .manifesto-slide>img{
+   position:absolute!important;
+   inset:0!important;
+   display:block!important;
+   width:100%!important;
+   height:100%!important;
+   min-height:0!important;
+   max-height:none!important;
+   object-fit:contain!important;
+   object-position:center center!important;
+   background:#ead2bd!important;
+ }
+ #manifesto .manifesto-slide>.manifesto-copy{
+   position:absolute!important;
+   left:0!important;
+   right:0!important;
+   bottom:0!important;
+   top:auto!important;
+   width:100%!important;
+   height:auto!important;
+   min-height:0!important;
+   box-sizing:border-box!important;
+   padding:13px 14px 15px!important;
+   display:flex!important;
+   flex-direction:column!important;
+   align-items:center!important;
+   justify-content:center!important;
+   gap:8px!important;
+   background:linear-gradient(90deg,rgba(61,5,27,.94),rgba(111,13,49,.91),rgba(61,5,27,.94))!important;
+   text-align:center!important;
+   color:#ffe58a!important;
+ }
+ #manifesto .manifesto-copy .said{
+   display:block!important;
+   width:100%!important;
+   margin:0!important;
+   padding:0 3px 5px!important;
+   text-align:center!important;
+   font:600 clamp(1rem,4vw,1.3rem)/1.18 'Playfair Display',serif!important;
+   background:linear-gradient(180deg,#fffbd8 0%,#ffe985 24%,#d49a25 52%,#fff1a6 72%,#b77917 100%)!important;
+   -webkit-background-clip:text!important;
+   background-clip:text!important;
+   -webkit-text-fill-color:transparent!important;
+   filter:drop-shadow(0 0 4px #ffdf7b)!important;
+ }
+ #manifesto .manifesto-copy .said::after{
+   left:6%!important;right:6%!important;top:53%!important;height:3px!important;
+   background:linear-gradient(90deg,#c68b24,#fff2ad,#d6a33d)!important;
+   box-shadow:0 0 6px #ffe28b!important;
+ }
+ #manifesto .manifesto-copy .answer{
+   display:block!important;
+   width:100%!important;
+   margin:0!important;
+   padding:0 3px!important;
+   text-align:center!important;
+   font:700 clamp(1.12rem,4.5vw,1.48rem)/1.2 'Playfair Display',serif!important;
+   background:linear-gradient(180deg,#fffbd8 0%,#ffe985 24%,#d49a25 52%,#fff1a6 72%,#b77917 100%)!important;
+   -webkit-background-clip:text!important;
+   background-clip:text!important;
+   -webkit-text-fill-color:transparent!important;
+   filter:drop-shadow(0 0 5px #ffdf7b)!important;
+ }
+ #manifesto .manifesto-copy .answer em{
+   color:#fff0a8!important;
+   -webkit-text-fill-color:#fff0a8!important;
+   text-shadow:0 0 7px #ffdc70!important;
+ }
+ #manifesto .manifesto-final .manifesto-copy{
+   position:absolute!important;
+   inset:0!important;
+   height:100%!important;
+   background:linear-gradient(145deg,rgba(61,5,27,.93),rgba(111,13,49,.9))!important;
+ }
+}

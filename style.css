@@ -47,3 +47,43 @@ header img,footer img{border-radius:50%}
 
 .info-rota{display:block;width:100%;margin:0 0 12px;padding:12px 14px;border:1px solid #d4a542;border-radius:12px;background:#fffaf4;color:#4e0a24;font-size:14px;line-height:1.55}
 .info-rota strong{color:#76102f}
+
+/* Navegação principal sempre visível no celular */
+@media(max-width:860px){
+  header{flex-wrap:wrap;gap:6px 12px;padding:7px 4% 10px}
+  header>a{flex:0 0 auto}
+  header img{width:58px;height:58px}
+  #menu{display:none!important}
+  header nav,header nav.on{
+    display:flex!important;
+    position:static;
+    order:3;
+    flex:1 0 100%;
+    width:100%;
+    margin:0;
+    padding:7px 0 3px;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    gap:9px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    white-space:nowrap;
+    text-align:left;
+    max-height:none;
+    border:0;
+    background:transparent;
+    scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch;
+  }
+  header nav a{
+    flex:0 0 auto;
+    padding:7px 11px;
+    border:1px solid #d4a542;
+    border-radius:99px;
+    background:#ffffff12;
+    font-size:13px;
+    line-height:1.2;
+  }
+  header nav a.b{background:var(--ouro);color:var(--m)}
+}

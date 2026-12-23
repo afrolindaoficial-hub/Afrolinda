@@ -520,3 +520,10 @@ header img,footer img{border-radius:50%}
 @media(max-width:600px){.destaques{padding:16px 10px;margin:20px 0 26px}}
 
 .product-colors{margin:10px 0 4px}.product-colors>small{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}.color-swatches{display:flex;flex-wrap:wrap;gap:7px}.color-swatch{display:inline-flex;align-items:center;gap:4px;font-size:11px;background:#fff;border:1px solid #e7d9d0;border-radius:20px;padding:3px 7px 3px 4px}.color-swatch i{display:block;width:15px;height:15px;border-radius:50%;border:1px solid #aaa}#itens select{width:100%;padding:9px;border:1px solid #d8c5bb;border-radius:8px;background:#fff;margin:6px 0}
+
+
+/* Compartilhamento direto de categorias e produtos */
+.share-category{display:block;margin:10px 0 16px;padding:10px 18px;border-radius:999px}
+.share-category[hidden]{display:none!important}
+.card .share-product{margin-top:8px;background:transparent;color:#741431;border:1px solid #d4a542;box-shadow:none;font-size:.88rem;padding:9px 12px}
+.card .share-product:hover{background:#fff4e5}

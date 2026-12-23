@@ -428,6 +428,28 @@ function montarLoja() {
   });
 }
 
+function iniciarCompartilhamentoCatalogo() {
+  const botao = document.querySelector('#compartilhar-catalogo');
+  if (!botao) return;
+  const url = new URL('#catalogo', window.location.href.split('#')[0]).href;
+  botao.addEventListener('click', async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({title:'Catálogo AfroLinda',text:'Conheça o catálogo da AfroLinda 💛',url});
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        const label = botao.textContent;
+        botao.textContent = 'Link copiado!';
+        setTimeout(() => botao.textContent = label, 2200);
+      } else {
+        window.prompt('Copie o link do catálogo:', url);
+      }
+    } catch (e) {
+      if (e?.name !== 'AbortError') window.prompt('Copie o link do catálogo:', url);
+    }
+  });
+}
+
 function iniciarManifesto() {
   const root = document.querySelector('#manifesto');
   if (!root) return;
@@ -471,6 +493,7 @@ async function iniciar() {
 
   montarLoja();
   iniciarManifesto();
+  iniciarCompartilhamentoCatalogo();
 }
 
 iniciar();

@@ -380,3 +380,52 @@ header img,footer img{border-radius:50%}
    margin:0 auto 5px!important;
  }
 }
+
+
+/* Ajustes finais do manifesto: sem cabeçalho duplicado e logo visível */
+#manifesto>.manifesto-head{display:none!important}
+#manifesto .manifesto-stage{margin-top:0!important}
+#manifesto .manifesto-slide.manifesto-final{
+  background:linear-gradient(145deg,#4b0922 0%,#781035 52%,#3d071b 100%)!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:8px!important;padding:18px!important;
+}
+#manifesto .manifesto-final>img.manifesto-final-logo{
+  display:block!important;position:relative!important;
+  width:min(34%,170px)!important;height:auto!important;
+  max-height:115px!important;object-fit:contain!important;
+  object-position:center!important;border-radius:0!important;
+  margin:0 auto!important;opacity:1!important;transform:none!important;
+  background:transparent!important;
+}
+#manifesto .manifesto-final .manifesto-copy{
+  width:100%!important;text-align:center!important;
+  padding:8px 12px!important;background:transparent!important;
+}
+#manifesto .manifesto-final .answer,
+#manifesto .manifesto-final .final-support,
+#manifesto .manifesto-final .final-slogan{
+  color:#ffe69a!important;text-shadow:0 0 7px #e6b94f!important;
+}
+#manifesto .manifesto-final>.b{margin:0 auto!important}
+@media(max-width:860px){
+ #manifesto{padding:14px 4% 12px!important}
+ #manifesto .manifesto-stage{height:clamp(370px,105vw,455px)!important}
+ #manifesto .manifesto-slide:not(.manifesto-final){grid-template-rows:55% 45%!important}
+ #manifesto .manifesto-slide:not(.manifesto-final)>img{
+   width:100%!important;height:100%!important;object-fit:contain!important;
+   object-position:center!important;background:#f2dfca!important;
+ }
+ #manifesto .manifesto-slide:not(.manifesto-final)>.manifesto-copy{
+   padding:8px 12px!important;gap:6px!important;
+ }
+ #manifesto .manifesto-final{padding:12px!important}
+ #manifesto .manifesto-final>img.manifesto-final-logo{
+   width:min(38%,145px)!important;max-height:95px!important;
+ }
+ #manifesto .manifesto-final .manifesto-copy{padding:4px 8px!important}
+ #manifesto .manifesto-final .answer{font-size:clamp(1rem,4.2vw,1.3rem)!important}
+ #manifesto .manifesto-final .final-support{font-size:.9rem!important}
+ #manifesto .manifesto-final .final-slogan{font-size:1.35rem!important;margin-top:7px!important}
+}

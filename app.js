@@ -169,7 +169,7 @@ function draw() {
           <button class="alt" data-a="0" data-k="${k}">Remover</button>
         </div>`;
       }).join('')
-    : '<p>Sua sacola está vazia. Escolha um produto no catálogo.</p>';
+    : '<p>Sua sacola está vazia. Escolha um produto no catálogo.</p><button type="button" class="b gold" data-voltar-catalogo>Adicionar produtos ao pedido</button>';
 
   $('#itens').querySelectorAll('input').forEach(e => {
     e.value = cart[e.dataset.k]?.cor || '';
@@ -185,13 +185,7 @@ $('#itens').oninput = e => {
   resumo();
 };
 
-$('#itens').onclick = e => {
-  const { a, k } = e.target.dataset;
-  if (a === undefined) return;
-  cart[k].q += Number(a);
-  if (a === '0' || cart[k].q < 1) cart.splice(k, 1);
-  draw();
-};
+
 
 const card = (x, txt) => {
   const indisponivel = x.stock !== null && x.stock !== undefined && Number(x.stock) <= 0;
@@ -331,7 +325,21 @@ function montarLoja() {
   });
 
   $('#abrir').onclick = () => { draw(); $('#sacola').showModal(); };
-  $('#fechar').onclick = () => $('#sacola').close();
+  const voltarCatalogo = () => {
+    $('#sacola').close();
+    $('#catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  $('#fechar').onclick = voltarCatalogo;
+  $('#itens').onclick = e => {
+    if (e.target.closest('[data-voltar-catalogo]')) voltarCatalogo();
+    else {
+      const { a, k } = e.target.dataset;
+      if (a === undefined) return;
+      cart[k].q += Number(a);
+      if (a === '0' || cart[k].q < 1) cart.splice(k, 1);
+      draw();
+    }
+  };
 
   $('#menu').onclick = () => $('nav').classList.toggle('on');
   $('nav').onclick = () => $('nav').classList.remove('on');

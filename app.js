@@ -100,7 +100,7 @@ async function carregarSupabase() {
     const antigo = reservaPorNome[norm(p.name)];
     const categoria = mapaCategorias[p.category_id] || p.category || antigo?.c || 'Outros';
     const imagensBanco = [...new Set([p.image_url, ...(Array.isArray(p.images) ? p.images : [])].filter(Boolean))];
-    const imagens = [...new Set([...imagensBanco, ...(antigo?.images || []), ...(antigo?.f ? [antigo.f] : [])])];
+    const imagens = imagensBanco.length ? imagensBanco : [...new Set([...(antigo?.images || []), ...(antigo?.f ? [antigo.f] : [])])];
     const coresDoBanco = PRODUCT_COLORS[String(p.id)] || [];
     const coresLegadas = Array.isArray(p.cores) ? p.cores.map(code => {
       const found = (cores || []).find(c => norm(c.code) === norm(code));

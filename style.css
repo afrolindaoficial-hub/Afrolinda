@@ -54,6 +54,30 @@ footer{text-align:center;color:var(--c);padding:44px 4% 150px;background:#2b0414
  #manifesto .manifesto-copy .answer em{color:#987024!important;font:italic 400 1.2em 'Great Vibes',cursive!important}
  #manifesto .manifesto-final .manifesto-copy{height:auto!important}
 }
+
+/* Tipografia dourada brilhante do manifesto */
+@media(max-width:860px){
+ #manifesto .manifesto-copy .said{
+   color:#f6c95a!important;
+   background:linear-gradient(180deg,#fff4b2 0%,#f4ca50 34%,#c88a18 68%,#ffe58a 100%);
+   -webkit-background-clip:text;background-clip:text;
+   -webkit-text-fill-color:transparent;
+   filter:drop-shadow(0 1px 1px #5a2a12) drop-shadow(0 0 4px #d49a2d99);
+ }
+ #manifesto .manifesto-copy .answer{
+   color:#f2c64f!important;
+   background:linear-gradient(180deg,#fff5bd 0%,#f7d45e 30%,#c58a20 67%,#ffed9a 100%);
+   -webkit-background-clip:text;background-clip:text;
+   -webkit-text-fill-color:transparent;
+   filter:drop-shadow(0 1px 1px #4b1b16) drop-shadow(0 0 5px #d59b3699);
+ }
+ #manifesto .manifesto-copy .answer em{
+   color:#f9d66b!important;
+   -webkit-text-fill-color:#f9d66b!important;
+   text-shadow:0 1px 1px #63350d,0 0 7px #d59b36aa!important;
+   filter:none!important;
+ }
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 header img,footer img{border-radius:50%}
 

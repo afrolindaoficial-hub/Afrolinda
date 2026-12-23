@@ -42,3 +42,17 @@
 
 .siteImageItem>[data-edit-site-image]{width:100%;margin:8px 0 12px;border:1px solid var(--wine);color:var(--wine);background:#fff8f0}
 .siteImageItem>div>img{display:block;width:100%;max-height:260px;object-fit:contain;object-position:center;background:#f4e7da;border-radius:10px}
+
+/* Editor de slides do manifesto */
+.manifestoEditorRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.manifestoEditorCard{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fffaf4;display:flex;flex-direction:column;gap:10px}
+.manifestoEditorCard h3{margin:0;color:var(--wine)}
+.manifestoEditorPreview{width:100%;height:180px;object-fit:contain;background:#f0e1d3;border-radius:10px}
+.manifestoColorGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.manifestoColorGrid label{font-size:12px}
+.manifestoColorGrid input{width:100%;height:42px;padding:3px}
+#manifesto .manifesto-slide .manifesto-copy{background:var(--slide-bg,inherit)!important}
+#manifesto .manifesto-slide .manifesto-copy .said,
+#manifesto .manifesto-slide .manifesto-copy .answer{background:none!important;color:var(--slide-text,#f6d36a)!important;-webkit-text-fill-color:var(--slide-text,#f6d36a)!important;filter:drop-shadow(0 1px 1px #3a1604)!important}
+#manifesto .manifesto-slide .manifesto-copy .said::after{background:var(--slide-strike,#d4a542)!important}
+#manifesto .manifesto-slide .manifesto-copy .answer em{color:var(--slide-text,#f6d36a)!important;-webkit-text-fill-color:var(--slide-text,#f6d36a)!important}

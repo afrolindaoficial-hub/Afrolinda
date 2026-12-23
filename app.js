@@ -18,6 +18,7 @@ let P = [];
 let C = [];
 let ALL = [];
 let CATS = [];
+let PRODUCT_COLORS = {};
 let cart = [];
 
 const P_ = i => ALL.find(x => x.n === i.n);
@@ -51,15 +52,22 @@ async function carregarSupabase() {
     Authorization: 'Bearer ' + SUPABASE_ANON_KEY
   };
 
-  const [prodRes, catRes] = await Promise.all([
+  const [prodRes, catRes, colorsRes, linksRes] = await Promise.all([
     fetch(SUPABASE_URL + '/rest/v1/products?select=*&active=eq.true&order=created_at.desc', { headers }),
-    fetch(SUPABASE_URL + '/rest/v1/categories?select=*&active=eq.true', { headers })
+    fetch(SUPABASE_URL + '/rest/v1/categories?select=*&active=eq.true', { headers }),
+    fetch(SUPABASE_URL + '/rest/v1/color_catalog?select=id,code,name,hex,active,position&active=eq.true&order=position', { headers }),
+    fetch(SUPABASE_URL + '/rest/v1/product_colors?select=product_id,color_id', { headers })
   ]);
 
-  if (!prodRes.ok || !catRes.ok) throw new Error('Não foi possível consultar o catálogo');
+  if (!prodRes.ok || !catRes.ok || !colorsRes.ok || !linksRes.ok) throw new Error('Não foi possível consultar o catálogo e as cores');
 
   const produtos = await prodRes.json();
   const categorias = await catRes.json();
+  const cores = await colorsRes.json();
+  const vinculos = await linksRes.json();
+  const mapaCores = Object.fromEntries(cores.map(c => [c.id, c]));
+  PRODUCT_COLORS = {};
+  vinculos.forEach(v => { const cor = mapaCores[v.color_id]; if (cor) (PRODUCT_COLORS[v.product_id] ||= []).push(cor); });
   CATS = categorias;
 
   if (!produtos.length) throw new Error('Catálogo do Supabase vazio');
@@ -84,6 +92,7 @@ async function carregarSupabase() {
       pix: Number(p.pix_price || 0),
       stock: p.stock,
       featured: p.featured === true,
+      colors: PRODUCT_COLORS[p.id] || [],
       id: p.id
     };
   });
@@ -184,7 +193,7 @@ function draw() {
         if (!p) return '';
         return `<div>
           <b>${p.n}</b> ${R(p.p)}<br>
-          <input data-k="${k}" placeholder="Cor desejada" aria-label="Cor">
+          ${p.colors?.length ? `<select data-k="${k}" aria-label="Escolha a cor"><option value="">Escolha a cor</option>${p.colors.map(c=>`<option value="${c.code} · ${c.name}" ${i.cor===c.code+" · "+c.name?"selected":""}>${c.code} · ${c.name}</option>`).join("")}</select>` : `<input data-k="${k}" placeholder="Cor desejada" aria-label="Cor">`}
           <br>
           <button data-a="-1" data-k="${k}" aria-label="Menos">−</button>
           ${i.q}
@@ -208,7 +217,7 @@ $('#itens').oninput = e => {
   resumo();
 };
 
-
+$('#itens').onchange = e => { if(e.target.dataset.k===undefined)return;cart[e.target.dataset.k].cor=e.target.value;try{localStorage.al=JSON.stringify(cart);}catch(x){}resumo();};
 
 const card = (x, txt) => {
   const indisponivel = x.stock !== null && x.stock !== undefined && Number(x.stock) <= 0;
@@ -218,6 +227,7 @@ const card = (x, txt) => {
     ${gallery.length > 1 ? `<div class="card-gallery" aria-label="Fotos de ${x.n}">${gallery.map((url,i)=>`<button type="button" data-gallery-open="${ALL.indexOf(x)}" data-photo-index="${i}" aria-label="Ampliar foto ${i+1} de ${x.n}"><img loading="lazy" src="${url}" alt="${x.n} — foto ${i+1}"></button>`).join('')}</div>` : ''}
     <h3>${x.n}</h3>
     <small>${x.d}<br>${x.c}</small>
+    ${x.colors?.length ? `<div class="product-colors"><small>Cores disponíveis:</small><div class="color-swatches">${x.colors.map(c=>`<span class="color-swatch" title="${c.code} · ${c.name}"><i style="background:${c.hex || "#b8a6a0"}"></i><b>${c.code}</b></span>`).join("")}</div></div>` : ""}
     <div class="preco">
       ${R(x.p)}
       <small>

@@ -1,6 +1,6 @@
 // Preços copiados do site antigo: confirme e depois mude para true
 const PRECOS_CONFIRMADOS=true;
-const BASE="https://azeugral.github.io/afrolinda/img/cat/";
+const BASE="img/cat/";
 // nome | marca/detalhe | categoria | preço | unidade | foto | preço Pix
 const CABELOS=`Front Lace Renata|Sleek, lace frontal|Laces e wigs|255|unidade|022|249.90
 Modelo Tendência|Cherey, bio natural|Bio vegetal e bio proteína|142|pacote|023|139.90

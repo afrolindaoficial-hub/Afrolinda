@@ -89,6 +89,13 @@ async function carregarSupabase() {
   categorias.forEach(c => { mapaCategorias[c.id] = c.name; });
   const reservaPorNome = Object.fromEntries(reserva.map(x => [norm(x.n), x]));
 
+  const coresBohoReserva = [
+    { code: '1B', name: 'Preto natural', hex: '#241B19' },
+    { code: '2', name: 'Castanho escuro', hex: '#3B2923' },
+    { code: 'T1B/27', name: 'Preto com loiro mel', hex: null },
+    { code: 'T1B/30', name: 'Preto com castanho acobreado', hex: null }
+  ];
+
   const itens = produtos.map(p => {
     const antigo = reservaPorNome[norm(p.name)];
     const categoria = mapaCategorias[p.category_id] || p.category || antigo?.c || 'Outros';
@@ -112,7 +119,7 @@ async function carregarSupabase() {
       pix: Number(p.pix_price || antigo?.pix || 0),
       stock: p.stock,
       featured: p.featured === true,
-      colors: coresDoBanco.length ? coresDoBanco : coresLegadas,
+      colors: coresDoBanco.length ? coresDoBanco : (coresLegadas.length ? coresLegadas : (norm(p.name) === 'boho curl' ? coresBohoReserva : [])),
       id: p.id
     };
   });

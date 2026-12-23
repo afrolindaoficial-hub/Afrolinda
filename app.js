@@ -428,6 +428,37 @@ function montarLoja() {
   });
 }
 
+function iniciarManifesto() {
+  const root = document.querySelector('#manifesto');
+  if (!root) return;
+  const slides = [...root.querySelectorAll('.manifesto-slide')];
+  const dots = root.querySelector('#manifesto-dots');
+  let current = 0;
+  let timer;
+  dots.innerHTML = slides.map((_,i) => `<button type="button" aria-label="Ir para a cena ${i+1}" aria-current="${i===0?'true':'false'}"></button>`).join('');
+  const buttons = [...dots.querySelectorAll('button')];
+  const show = n => {
+    current = (n + slides.length) % slides.length;
+    slides.forEach((slide,i) => {
+      slide.classList.toggle('active',i===current);
+      slide.setAttribute('aria-hidden',i===current?'false':'true');
+    });
+    buttons.forEach((button,i) => button.setAttribute('aria-current',i===current?'true':'false'));
+  };
+  const restart = () => {
+    clearInterval(timer);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(()=>show(current+1),6500);
+  };
+  root.querySelector('#manifesto-prev').onclick=()=>{show(current-1);restart();};
+  root.querySelector('#manifesto-next').onclick=()=>{show(current+1);restart();};
+  buttons.forEach((button,i)=>button.onclick=()=>{show(i);restart();});
+  root.addEventListener('mouseenter',()=>clearInterval(timer));
+  root.addEventListener('mouseleave',restart);
+  root.addEventListener('focusin',()=>clearInterval(timer));
+  root.addEventListener('focusout',restart);
+  restart();
+}
+
 async function iniciar() {
   carregarReserva();
 
@@ -439,6 +470,7 @@ async function iniciar() {
   }
 
   montarLoja();
+  iniciarManifesto();
 }
 
 iniciar();

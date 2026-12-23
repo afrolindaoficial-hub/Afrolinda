@@ -57,8 +57,33 @@ function render(){ $('totalProducts').textContent=products.length;$('availablePr
  $('categoryForm').onsubmit=async e=>{e.preventDefault();$('categoryError').textContent='';const id=$('categoryId').value,name=$('cName').value.trim();let imageUrl=$('cImage').value.trim()||null;const file=$('cFile').files[0];const submit=$('categoryForm').querySelector('button[type="submit"]');submit.disabled=true;try{if(file){const prepared=await compressPhoto(file);const path='category-images/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.jpg';const {error:uploadError}=await client.storage.from('product-images').upload(path,prepared,{upsert:true,contentType:'image/jpeg',cacheControl:'31536000'});if(uploadError)throw uploadError;imageUrl=client.storage.from('product-images').getPublicUrl(path).data.publicUrl;}const payload={name,slug:slug(name),description:$('cDescription').value.trim(),image_url:imageUrl,position:Number($('cPosition').value)||0,active:$('cActive').checked};const req=id?client.from('categories').update(payload).eq('id',id):client.from('categories').insert(payload);const {error}=await req;if(error)throw error;$('categoryDialog').close();notify('Categoria e foto salvas!');loadAll();}catch(err){$('categoryError').textContent='Não foi possível salvar a categoria: '+(err.message||'tente novamente');}finally{submit.disabled=false;}};
  async function loadSiteImages(){const labels={'frase-1':'Manifesto · imagem 1','frase-2':'Manifesto · imagem 2','frase-3':'Manifesto · imagem 3','frase-4':'Manifesto · imagem 4','gabriela':'Nossa história · foto da fundadora'};const {data,error}=await client.from('site_images').select('*');if(error){$('siteImageRows').innerHTML='<p class="error">Não foi possível carregar as imagens institucionais.</p>';return;}const saved=Object.fromEntries((data||[]).map(x=>[x.image_key,x.image_url]));$('siteImageRows').innerHTML=Object.entries(labels).map(([key,label])=>'<article class="siteImageItem"><div><strong>'+label+'</strong><img src="'+(saved[key]||('img/'+key+'.webp'))+'" alt="'+label+'"></div><label>Nova imagem<input type="file" accept="image/jpeg,image/png,image/webp" data-site-image="'+key+'"><small>JPG, PNG ou WEBP · até 5 MB</small></label><button class="primary" type="button" data-save-site-image="'+key+'">Salvar imagem</button></article>').join('');}
  $('siteImageRows').onclick=async e=>{const button=e.target.closest('[data-save-site-image]');if(!button)return;const key=button.dataset.saveSiteImage,fileInput=$('siteImageRows').querySelector('[data-site-image="'+key+'"]'),file=fileInput.files[0];if(!file){notify('Escolha uma imagem primeiro.');return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){notify('Use JPG, PNG ou WEBP de até 5 MB.');return;}button.disabled=true;try{const prepared=await compressPhoto(file),path='site-images/'+key+'-'+Date.now()+'.jpg';const {error:uploadError}=await client.storage.from('product-images').upload(path,prepared,{upsert:true,contentType:'image/jpeg',cacheControl:'31536000'});if(uploadError)throw uploadError;const image_url=client.storage.from('product-images').getPublicUrl(path).data.publicUrl;const {error}=await client.from('site_images').upsert({image_key:key,image_url,updated_at:new Date().toISOString()},{onConflict:'image_key'});if(error)throw error;notify('Imagem do site atualizada!');loadSiteImages();}catch(err){notify('Não foi possível salvar: '+(err.message||'tente novamente'));}finally{button.disabled=false;}};
+
+ async function loadAnalytics(){
+  const status=$('analyticsStatus');
+  status.textContent='Carregando estatísticas...';
+  const days=Number($('analyticsRange')?.value||7);
+  const from=new Date();from.setHours(0,0,0,0);from.setDate(from.getDate()-(days-1));
+  const {data,error}=await client.from('analytics_events').select('event_type,page,target,source,session_id,created_at').gte('created_at',from.toISOString()).order('created_at',{ascending:false}).limit(5000);
+  if(error){status.textContent='Não foi possível carregar as estatísticas: '+error.message;return;}
+  const rows=data||[];
+  const count=type=>rows.filter(x=>x.event_type===type).length;
+  $('anVisits').textContent=count('page_view').toLocaleString('pt-BR');
+  $('anCatalog').textContent=count('catalog_view').toLocaleString('pt-BR');
+  $('anProducts').textContent=count('product_view').toLocaleString('pt-BR');
+  $('anWhats').textContent=count('whatsapp_click').toLocaleString('pt-BR');
+  $('anLinks').textContent=count('link_click').toLocaleString('pt-BR');
+  $('anSessions').textContent=new Set(rows.filter(x=>x.event_type==='page_view').map(x=>x.session_id)).size.toLocaleString('pt-BR');
+  const top=(items,key)=>{const map={};items.forEach(x=>{const k=(x[key]||'Não identificado').trim();map[k]=(map[k]||0)+1;});return Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,7);};
+  const renderList=(id,items)=>{$(id).innerHTML=items.length?items.map(([name,total])=>'<div class="analyticsRow"><span>'+esc(name)+'</span><b>'+total+'</b></div>').join(''):'<p class="analyticsEmpty">Ainda não há dados neste período.</p>';};
+  renderList('anTopProducts',top(rows.filter(x=>x.event_type==='product_view'),'target'));
+  renderList('anTopLinks',top(rows.filter(x=>x.event_type==='link_click'),'target'));
+  renderList('anSources',top(rows.filter(x=>x.event_type==='page_view'),'source'));
+  status.textContent=rows.length>=5000?'Mostrando os 5.000 eventos mais recentes do período.':'Dados dos últimos '+days+' dia(s) · '+rows.length+' eventos registrados.';
+ }
+
  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
- document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('productsPanel').classList.toggle('hidden',b.dataset.tab!=='products');$('categoriesPanel').classList.toggle('hidden',b.dataset.tab!=='categories');$('siteImagesPanel').classList.toggle('hidden',b.dataset.tab!=='siteImages');if(b.dataset.tab==='siteImages')loadSiteImages();});
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('productsPanel').classList.toggle('hidden',b.dataset.tab!=='products');$('categoriesPanel').classList.toggle('hidden',b.dataset.tab!=='categories');$('siteImagesPanel').classList.toggle('hidden',b.dataset.tab!=='siteImages');$('analyticsPanel').classList.toggle('hidden',b.dataset.tab!=='analytics');if(b.dataset.tab==='siteImages')loadSiteImages();if(b.dataset.tab==='analytics')loadAnalytics();});
+ $('refreshAnalytics').onclick=loadAnalytics;$('analyticsRange').onchange=loadAnalytics;
  ['search','categoryFilter','stockFilter'].forEach(id=>$(id).addEventListener('input',render));$('refresh').onclick=loadAll;
  checkSession();
 })();

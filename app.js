@@ -434,9 +434,7 @@ function montarLoja() {
     </div>`
   ).join('');
 
-  $('#fotos').innerHTML = [1, 2, 3, 4].map(n =>
-    `<img src="img/frase-${n}.webp" alt="Mulher negra em foto da campanha AfroLinda">`
-  ).join('');
+  if(!$('#fotos').children.length) $('#fotos').innerHTML = [1, 2, 3, 4].map(n => `<img src="img/frase-${n}.webp" alt="Foto da vitrine AfroLinda ${n}">`).join('');
 
   draw();
 
@@ -574,7 +572,7 @@ async function carregarManifestoPersonalizado(){
  });
  }catch(e){console.warn('Manifesto personalizado:',e);}
 }
-async function carregarImagensInstitucionais(){try{const response=await fetch(SUPABASE_URL+'/rest/v1/site_images?select=image_key,image_url',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});if(!response.ok)return;const data=await response.json();if(!Array.isArray(data))return;const images=Object.fromEntries(data.map(x=>[x.image_key,x.image_url]));document.querySelectorAll('#manifesto .manifesto-slide img').forEach((img,i)=>{if(images['frase-'+(i+1)])img.src=images['frase-'+(i+1)];});const founder=document.querySelector('#founderImage');if(founder&&images.gabriela)founder.src=images.gabriela;}catch(e){console.warn('Imagens institucionais:',e);}}
+async function carregarImagensInstitucionais(){try{const response=await fetch(SUPABASE_URL+'/rest/v1/site_images?select=image_key,image_url',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});if(!response.ok)return;const data=await response.json();if(!Array.isArray(data))return;const images=Object.fromEntries(data.map(x=>[x.image_key,x.image_url]));document.querySelectorAll('#manifesto .manifesto-slide img').forEach((img,i)=>{if(images['frase-'+(i+1)])img.src=images['frase-'+(i+1)];});const founder=document.querySelector('#founderImage');if(founder&&images.gabriela)founder.src=images.gabriela;const hero=document.querySelector('#fotos');if(hero){hero.innerHTML=[1,2,3,4].map(n=>'<img src="'+(images['hero-'+n]||'img/frase-'+n+'.webp')+'" alt="Foto da vitrine AfroLinda '+n+'">').join('');}}catch(e){console.warn('Imagens institucionais:',e);}}
 
 async function iniciar() {
   carregarReserva();

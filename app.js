@@ -266,6 +266,7 @@ const card = (x, txt) => {
     <button data-i="${ALL.indexOf(x)}" ${indisponivel ? 'disabled' : ''}>
       ${indisponivel ? 'Indisponível' : txt}
     </button>
+    <button type="button" class="share-product" data-share-product="${ALL.indexOf(x)}">↗ Compartilhar produto</button>
   </article>`;
 };
 function subcategoria(x) {
@@ -334,11 +335,14 @@ let reset;
 
 const passa = x => {
   const [a, b] = $('#faixa').value.split('-').map(Number);
-  return norm(x.n).includes(norm($('#q').value)) && x.p >= a && x.p <= b;
+  const productId = new URLSearchParams(location.search).get('produto');
+  return (!productId || String(x.id) === productId) && norm(x.n).includes(norm($('#q').value)) && x.p >= a && x.p <= b;
 };
 
 function cat() {
   reset = filtros('#chips', '#lista', P, 'Quero este', passa);
+  const category = new URLSearchParams(location.search).get('categoria');
+  if (category) [...$('#chips').children].find(b => norm(b.textContent) === norm(category))?.click();
 }
 
 function renderDestaques() {
@@ -462,6 +466,39 @@ function montarLoja() {
     $('#catalogo').scrollIntoView();
   };
 
+  const categoryShare = document.createElement('button');
+  categoryShare.type = 'button';
+  categoryShare.id = 'compartilhar-categoria';
+  categoryShare.className = 'alt share-category';
+  categoryShare.hidden = true;
+  categoryShare.textContent = '↗ Compartilhar esta categoria';
+  $('#chips').after(categoryShare);
+  const updateCategoryShare = () => {
+    const selected = $('#chips .on')?.textContent || 'Todos';
+    categoryShare.hidden = selected === 'Todos';
+    categoryShare.dataset.category = selected;
+  };
+  $('#chips').addEventListener('click', () => setTimeout(updateCategoryShare, 0));
+  updateCategoryShare();
+  categoryShare.onclick = () => {
+    const url = new URL(location.href.split('#')[0]);
+    url.searchParams.set('categoria', categoryShare.dataset.category);
+    url.searchParams.delete('produto');
+    url.hash = 'catalogo';
+    compartilharLink(url.href, 'Catálogo AfroLinda · ' + categoryShare.dataset.category, 'Confira os produtos desta categoria na AfroLinda 💛');
+  };
+  document.addEventListener('click', e => {
+    const button = e.target.closest('[data-share-product]');
+    if (!button) return;
+    const product = ALL[Number(button.dataset.shareProduct)];
+    if (!product) return;
+    const url = new URL(location.href.split('#')[0]);
+    url.searchParams.set('produto', String(product.id));
+    url.searchParams.delete('categoria');
+    url.hash = 'catalogo';
+    compartilharLink(url.href, product.n + ' · AfroLinda', 'Confira este produto no catálogo da AfroLinda 💛');
+  });
+
   function falhou(i) {
     if (i.closest('.card')) i.outerHTML = '<div class="sem">Foto em breve</div>';
     else if (i.closest('.fotos,.banners,.hist')) i.remove();
@@ -522,6 +559,16 @@ function iniciarGaleriaProdutos() {
     const delta = e.changedTouches[0].clientX - touchX;
     if (Math.abs(delta) > 45) show(index + (delta < 0 ? 1 : -1));
   }, {passive:true});
+}
+
+function compartilharLink(url, title, text) {
+  try {
+    if (navigator.share) navigator.share({title, text, url}).catch(e => { if (e?.name !== 'AbortError') window.prompt('Copie o link para compartilhar:', url); });
+    else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => alert('Link copiado! Agora é só enviar para sua cliente. 💛')).catch(() => window.prompt('Copie o link para compartilhar:', url));
+    else window.prompt('Copie o link para compartilhar:', url);
+  } catch (e) {
+    window.prompt('Copie o link para compartilhar:', url);
+  }
 }
 
 function iniciarCompartilhamentoCatalogo() {

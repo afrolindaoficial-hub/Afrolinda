@@ -17,8 +17,8 @@ function render(){ $('totalProducts').textContent=products.length;$('availablePr
  const options=categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');$('categoryFilter').innerHTML='<option value="">Todas as categorias</option>'+options;$('pCategory').innerHTML=options;
  const q=$('search').value.toLowerCase(),cat=$('categoryFilter').value,st=$('stockFilter').value;
  const rows=products.filter(p=>(p.name+' '+(p.description||'')).toLowerCase().includes(q)&&(!cat||p.category_id===cat)&&(!st||(st==='available'?p.stock>0:p.stock<=0)));
- $('productRows').innerHTML=rows.length?rows.map(p=>{const c=categories.find(x=>x.id===p.category_id);return `<tr><td><strong>${esc(p.name)}</strong><br><small>${esc(p.unit||'unidade')}</small></td><td>${esc(c?.name||'—')}</td><td>${money(p.promotional_price||p.price)}</td><td><strong>${p.stock}</strong></td><td><span class="pill ${p.active?'yes':'no'}">${p.active?'Ativo':'Inativo'}</span></td><td><button class="small" data-edit="${p.id}">Editar</button></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">Nenhum produto encontrado.</td></tr>';
- $('productCards').innerHTML=rows.length?rows.map(p=>{const c=categories.find(x=>x.id===p.category_id);return `<article class="productCard"><div class="productPhoto">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" onerror="this.parentElement.textContent='Foto indisponível'">`:'Foto não cadastrada'}</div><div class="productInfo"><strong>${esc(p.name)}</strong><small>${esc(c?.name||'Sem categoria')}</small><div class="productMeta"><span>${money(p.promotional_price||p.price)}</span><span>Estoque: <b>${p.stock}</b></span></div><span class="pill ${p.active?'yes':'no'}">${p.active?'Ativo':'Inativo'}</span><button class="primary" data-edit="${p.id}">Editar produto e foto</button></div></article>`}).join(''):'<p class="empty">Nenhum produto encontrado.</p>';
+ $('productRows').innerHTML=rows.length?rows.map(p=>{const c=categories.find(x=>x.id===p.category_id);return `<tr><td><strong>${esc(p.name)}</strong><br><small>${esc(p.unit||'unidade')}</small></td><td>${esc(c?.name||'—')}</td><td>${money(p.promotional_price||p.price)}</td><td><strong>${p.stock}</strong></td><td><span class="pill ${p.active?'yes':'no'}">${p.active?'Ativo':'Inativo'}</span></td><td><div class="productActions"><button class="small" data-edit="${p.id}">Editar</button><button class="small duplicateProduct" data-duplicate="${p.id}" title="Criar uma cópia deste produto">Duplicar</button></div></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">Nenhum produto encontrado.</td></tr>';
+ $('productCards').innerHTML=rows.length?rows.map(p=>{const c=categories.find(x=>x.id===p.category_id);return `<article class="productCard"><div class="productPhoto">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" onerror="this.parentElement.textContent='Foto indisponível'">`:'Foto não cadastrada'}</div><div class="productInfo"><strong>${esc(p.name)}</strong><small>${esc(c?.name||'Sem categoria')}</small><div class="productMeta"><span>${money(p.promotional_price||p.price)}</span><span>Estoque: <b>${p.stock}</b></span></div><span class="pill ${p.active?'yes':'no'}">${p.active?'Ativo':'Inativo'}</span><button class="primary" data-edit="${p.id}">Editar produto e foto</button><button type="button" class="small duplicateProduct" data-duplicate="${p.id}">Duplicar produto</button></div></article>`}).join(''):'<p class="empty">Nenhum produto encontrado.</p>';
  $('categoryRows').innerHTML=categories.map(c=>`<div class="categoryItem"><div class="categorySummary">${c.image_url?`<img class="categoryThumb" src="${esc(c.image_url)}" alt="">`:'<div class="categoryThumb categoryThumbEmpty">Sem foto</div>'}<div><strong>${esc(c.name)}</strong><br><small>${esc(c.description||'')}${c.active?'':' · Inativa'}</small></div></div><button class="small" data-category-edit="${c.id}">Editar foto / categoria</button></div>`).join('');
  }
  function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -44,7 +44,58 @@ function render(){ $('totalProducts').textContent=products.length;$('availablePr
  $('resetPhotoCrop').onclick=()=>cropper?.reset();
  $('savePhotoEdit').onclick=()=>{if(!cropper||!cropTarget)return;const button=$('savePhotoEdit');button.disabled=true;cropper.getCroppedCanvas({maxWidth:1800,maxHeight:1800,fillColor:'#ffffff',imageSmoothingEnabled:true,imageSmoothingQuality:'high'}).toBlob(blob=>{button.disabled=false;if(!blob){$('photoEditorError').textContent='Não foi possível aplicar o corte. Tente novamente.';return;}const file=new File([blob],'afrolinda-foto-editada.jpg',{type:'image/jpeg'});if(cropTarget.kind==='saved')editedSavedFiles.set(cropTarget.index,file);else pendingFiles[cropTarget.index]=file;closePhotoEditor();renderPhotoPreview();notify('Edição aplicada! Salve o produto para publicar a foto.');},'image/jpeg',.9);};
 
- $('newProduct').onclick=()=>openProduct();$('productRows').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)openProduct(products.find(p=>p.id===b.dataset.edit));};$('productCards').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)openProduct(products.find(p=>p.id===b.dataset.edit));};
+ async function duplicateProduct(id,button){
+  const original=products.find(p=>String(p.id)===String(id));
+  if(!original)return;
+  if(!confirm('Duplicar "'+original.name+'"? Será criada uma cópia inativa, com estoque zero, para você revisar antes de publicar.'))return;
+  if(button)button.disabled=true;
+  try{
+    const copy={
+      category_id:original.category_id,
+      name:(original.name+' (cópia)').slice(0,240),
+      slug:slug(original.name+' copia '+Date.now()),
+      description:original.description||'',
+      price:original.price??0,
+      promotional_price:original.promotional_price??null,
+      stock:0,
+      image_url:original.image_url||null,
+      images:Array.isArray(original.images)?original.images:[],
+      active:false,
+      featured:false,
+      cores:Array.isArray(original.cores)?original.cores:[],
+      unit:original.unit||'unidade',
+      pix_price:original.pix_price??null
+    };
+    const {data,error}=await client.from('products').insert(copy).select('*').single();
+    if(error)throw error;
+    const {data:links,error:linksError}=await client.from('product_colors').select('color_id').eq('product_id',original.id);
+    if(linksError)throw linksError;
+    if(links?.length){
+      const {error:insertColorsError}=await client.from('product_colors').insert(links.map(x=>({product_id:data.id,color_id:x.color_id})));
+      if(insertColorsError)throw insertColorsError;
+    }
+    await loadAll();
+    notify('Produto duplicado! Revise o cadastro antes de ativar.');
+    await openProduct(data);
+  }catch(err){
+    notify('Não foi possível duplicar: '+(err.message||'tente novamente'));
+  }finally{
+    if(button)button.disabled=false;
+  }
+}
+$('newProduct').onclick=()=>openProduct();
+$('productRows').onclick=e=>{
+  const duplicate=e.target.closest('[data-duplicate]');
+  if(duplicate){duplicateProduct(duplicate.dataset.duplicate,duplicate);return;}
+  const b=e.target.closest('[data-edit]');
+  if(b)openProduct(products.find(p=>p.id===b.dataset.edit));
+};
+$('productCards').onclick=e=>{
+  const duplicate=e.target.closest('[data-duplicate]');
+  if(duplicate){duplicateProduct(duplicate.dataset.duplicate,duplicate);return;}
+  const b=e.target.closest('[data-edit]');
+  if(b)openProduct(products.find(p=>p.id===b.dataset.edit));
+};
  async function compressPhoto(file){if(!file.type.startsWith('image/'))return file;try{const bitmap=await createImageBitmap(file);const max=1600,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78));if(!blob)return file;return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});}catch(e){return file;}}
  function renderPhotoPreview(){const urls=[...currentImages.map((url,i)=>({url:editedSavedFiles.has(i)?URL.createObjectURL(editedSavedFiles.get(i)):url,kind:'saved',index:i})),...pendingFiles.map((file,i)=>({url:URL.createObjectURL(file),kind:'new',index:i}))];$('photoPreview').innerHTML=urls.map((item,i)=>'<div class="photoThumb"><img src="'+item.url+'" alt="Foto '+(i+1)+'"><span>'+(item.kind==='saved'?'Salva':'Nova')+'</span><button type="button" class="editPhoto" data-edit-photo="'+item.kind+'" data-photo-index="'+item.index+'">✎</button><button type="button" data-remove-photo="'+item.kind+'" data-photo-index="'+item.index+'">×</button></div>').join('');$('photoCount').textContent=urls.length+' foto(s) no produto · '+pendingFiles.length+' aguardando envio';}
  $('pFile').onchange=()=>{const selected=[...$('pFile').files];for(const file of selected){if(!['image/jpeg','image/png','image/webp'].includes(file.type)){ $('productError').textContent='Use apenas JPG, PNG ou WEBP.';continue;}if(file.size>5*1024*1024){$('productError').textContent='Cada imagem deve ter no máximo 5 MB.';continue;}pendingFiles.push(file);} $('pFile').value='';renderPhotoPreview();};

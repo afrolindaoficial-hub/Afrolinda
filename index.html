@@ -5,7 +5,33 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <header><a href="#inicio"><img src="logo.webp" alt="AfroLinda Beleza Negra"></a><button id="menu" aria-label="Abrir menu">☰</button>
 <nav aria-label="Menu principal"><a href="https://wa.me/5519992572891" target="_blank" rel="noopener">Falar com a AfroLinda</a><a href="https://www.instagram.com/afrolindaoficial/" target="_blank" rel="noopener">Instagram</a><a href="#catalogo">Catálogo</a><a href="#entregas">Entregas</a><a href="#historia">Nossa história</a></nav></header>
-<main>
+<main><section class="manifesto" id="manifesto" aria-label="Manifesto AfroLinda">
+  <div class="manifesto-head"><span>AFROLINDA APRESENTA</span><h2>Beleza não pede permissão.</h2><p>Uma mensagem sobre identidade, escolha e liberdade.</p></div>
+  <div class="manifesto-stage">
+    <article class="manifesto-slide active" aria-hidden="false">
+      <img src="https://azeugral.github.io/afrolinda/img/frase-1.webp" alt="Retrato editorial de beleza negra">
+      <div class="manifesto-copy"><p class="said">“Seu cabelo é difícil.”</p><p class="answer">Não. Meu cabelo conta minha <em>história.</em></p></div>
+    </article>
+    <article class="manifesto-slide" aria-hidden="true">
+      <img src="https://azeugral.github.io/afrolinda/img/frase-2.webp" alt="Mulher negra usando tranças">
+      <div class="manifesto-copy"><p class="said">“Você ficaria mais bonita de cabelo liso.”</p><p class="answer">Bonita eu já sou. Hoje escolhi <em>tranças.</em></p></div>
+    </article>
+    <article class="manifesto-slide" aria-hidden="true">
+      <img src="https://azeugral.github.io/afrolinda/img/frase-3.webp" alt="Mulher negra com cabelo orgânico">
+      <div class="manifesto-copy"><p class="said">“Cabelo orgânico é cabelo de plástico.”</p><p class="answer">É escolha, é confiança, é <em>poder.</em></p></div>
+    </article>
+    <article class="manifesto-slide" aria-hidden="true">
+      <img src="https://azeugral.github.io/afrolinda/img/frase-4.webp" alt="Mulher negra usando lace">
+      <div class="manifesto-copy"><p class="said">“Lace é peruca! Uma forma de se esconder.”</p><p class="answer">Não é sobre esconder quem eu sou. É sobre escolher o que me faz bem.</p></div>
+    </article>
+    <article class="manifesto-slide manifesto-final" aria-hidden="true">
+      <div class="manifesto-final-mark">AFROLINDA <span>BELEZA NEGRA</span></div>
+      <div class="manifesto-copy"><p class="answer">A AfroLinda não vende apenas cabelos.</p><p class="final-support">Celebramos identidade, autoestima e liberdade.</p><em class="final-slogan">Porque identidade nunca sai de moda. ♡</em></div>
+      <a class="b gold" href="#catalogo">Conheça nosso catálogo</a>
+    </article>
+  </div>
+  <div class="manifesto-controls"><button type="button" class="alt" id="manifesto-prev" aria-label="Slide anterior">‹</button><div id="manifesto-dots" aria-label="Escolher apresentação"></div><button type="button" class="alt" id="manifesto-next" aria-label="Próximo slide">›</button></div>
+</section>
 <section class="hero" id="inicio"><div><h1 class="ouro">Sua beleza. Sua história. Seu poder.</h1><p>Na AfroLinda, acreditamos que a beleza negra merece ser celebrada em todas as suas versões. Encontre cabelos, fibras, apliques, acessórios e cuidados para expressar sua identidade do seu jeito.</p><div class="row"><a class="b gold" href="#catalogo">Conheça nosso catálogo</a><a class="b alt" href="#pedido">Faça seu pedido pelo WhatsApp</a></div></div><div class="vitrine"><img class="selo" src="logo.webp" alt="Logo AfroLinda"><div class="fotos" id="fotos"></div></div></section>
 <div class="faixa"></div>
 <section aria-label="Categorias"><h2>Escolha o seu estilo</h2><div class="banners" id="banners"></div></section>
@@ -17,4 +43,4 @@
 <footer id="contato"><img src="logo.webp" alt="AfroLinda"><p class="slogan">Sua beleza. Sua história. Seu poder.</p><p><a href="https://wa.me/5519992572891">Falar com a AfroLinda</a><a href="https://www.instagram.com/afrolindaoficial/">Instagram</a></p><p><a href="#catalogo">Catálogo</a><a href="#entregas">Entregas</a><a href="#historia">Nossa história</a></p></footer>
 <button class="fl gold" id="abrir">Sacola (<span id="n">0</span>)</button><a class="b fl" style="bottom:calc(68px + env(safe-area-inset-bottom));background:#146c43" href="https://wa.me/5519992572891">WhatsApp</a>
 <dialog id="sacola"><button class="alt" id="fechar" type="button">＋ Adicionar produtos</button><h2>Seu pedido</h2><div id="itens"></div><form id="f"><input id="nome" required placeholder="Seu nome" aria-label="Seu nome"><select id="cidade" required aria-label="Cidade"></select><div id="infoRota" class="info-rota" role="status" aria-live="polite">Selecione sua cidade para consultar os dias e valores de entrega.</div><select id="quando" aria-label="Dia da entrega"><option value="1">Receber no dia da rota</option><option value="0">Receber em outro dia</option></select><textarea id="obs" placeholder="Observações" aria-label="Observações"></textarea><pre id="resumo"></pre><p id="aviso" role="status"></p><button id="enviar">Finalizar pelo WhatsApp</button></form></dialog>
-<script src="config.js"></script><script src="produtos.js"></script><script src="app.js?v=menu-principal1"></script></body></html>
+<script src="config.js"></script><script src="produtos.js"></script><script src="app.js?v=manifesto1"></script></body></html>

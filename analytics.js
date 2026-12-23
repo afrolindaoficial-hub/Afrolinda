@@ -14,7 +14,7 @@
     sessionId = 's-' + Date.now() + '-' + Math.random().toString(36).slice(2);
   }
   const source = (() => {
-    try { return document.referrer ? new URL(document.referrer).hostname : 'acesso-direto'; }
+    try { return document.referrer ? new URL(document.referrer).hostname : 'sem-referer'; }
     catch (_) { return 'origem-desconhecida'; }
   })();
   const send = (event_type, target) => {

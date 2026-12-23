@@ -87,3 +87,44 @@ header img,footer img{border-radius:50%}
   }
   header nav a.b{background:var(--ouro);color:var(--m)}
 }
+
+/* Manifesto editorial animado da AfroLinda */
+.manifesto{max-width:none;padding:34px 4% 28px;background:linear-gradient(135deg,#f8eadb,#f3dfc9);text-align:center}
+.manifesto-head{margin:0 auto 18px;color:var(--v)}
+.manifesto-head>span{font:600 .72rem Figtree,sans-serif;letter-spacing:.22em;color:#a7792b}
+.manifesto-head h2{margin:5px 0;font-size:clamp(1.8rem,4vw,2.7rem)}
+.manifesto-head p{font-size:.95rem}
+.manifesto-stage{position:relative;max-width:980px;margin:auto;aspect-ratio:16/8.8;min-height:300px;overflow:hidden;border:3px solid #d4a542;border-radius:24px;background:#ead2bd;box-shadow:0 14px 38px #4e0a2425}
+.manifesto-slide{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .65s ease,transform .65s ease,visibility .65s}
+.manifesto-slide.active{opacity:1;visibility:visible;transform:translateX(0)}
+.manifesto-slide>img{width:100%;height:100%;object-fit:cover;min-height:0}
+.manifesto-copy{padding:clamp(18px,4vw,54px);text-align:left;color:#32170e}
+.said{position:relative;display:inline-block;font:600 clamp(1.5rem,3.8vw,3.1rem)/1.12 'Playfair Display',serif;margin-bottom:24px}
+.said::after{content:"";position:absolute;left:-2%;right:-2%;top:53%;height:4px;border-radius:50%;background:#a84b38;transform:scaleX(0) rotate(-5deg);transform-origin:left;transition:transform .7s ease .35s}
+.manifesto-slide.active .said::after{transform:scaleX(1) rotate(-5deg)}
+.answer{font:600 clamp(1.25rem,2.7vw,2.1rem)/1.25 'Playfair Display',serif;color:#7a1737;opacity:0;transform:translateY(14px);transition:opacity .7s ease .65s,transform .7s ease .65s}
+.manifesto-slide.active .answer{opacity:1;transform:translateY(0)}
+.answer em{font-family:'Great Vibes',cursive;font-size:1.35em;color:#a7792b;font-weight:400}
+.manifesto-final{display:flex;flex-direction:column;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 0,#fff4d9,#f1dcc3)}
+.manifesto-final .manifesto-copy{text-align:center;padding:12px 30px}
+.manifesto-final-mark{font:600 clamp(1.4rem,4vw,2.4rem) 'Playfair Display',serif;letter-spacing:.14em;color:#a7792b}
+.manifesto-final-mark span{display:block;font:600 .55em Figtree,sans-serif;letter-spacing:.35em;color:#a5264e}
+.final-support{margin-top:12px;font-size:clamp(.95rem,2vw,1.2rem)}
+.final-slogan{display:block;margin-top:15px;color:#9a6b22;font:1.8rem 'Great Vibes',cursive}
+.manifesto-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px auto 0}
+.manifesto-controls>button{width:42px;min-height:38px;padding:0;font-size:1.7rem}
+#manifesto-dots{display:flex;gap:8px;align-items:center}
+#manifesto-dots button{width:9px;height:9px;min-height:9px;padding:0;border:0;background:#b9a18b;box-shadow:none}
+#manifesto-dots button[aria-current="true"]{width:25px;background:#a7792b}
+@media(max-width:650px){
+ .manifesto{padding:28px 4% 22px}
+ .manifesto-stage{aspect-ratio:3/4;min-height:0;border-radius:18px}
+ .manifesto-slide{grid-template-columns:1fr;grid-template-rows:54% 46%}
+ .manifesto-slide>img{grid-row:1;width:100%;height:100%;object-position:center 35%}
+ .manifesto-copy{grid-row:2;padding:13px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+ .said{font-size:clamp(1.45rem,6vw,2rem);margin-bottom:12px}
+ .answer{font-size:clamp(1.25rem,5vw,1.8rem)}
+ .manifesto-final{display:flex;justify-content:center}
+ .manifesto-final .manifesto-copy{padding:8px 20px}
+}
+@media(prefers-reduced-motion:reduce){.manifesto-slide,.said::after,.answer{transition:none!important}.said::after{transform:scaleX(1) rotate(-5deg)}.answer{opacity:1;transform:none}}

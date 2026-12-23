@@ -19,13 +19,14 @@
   <section id="appView" class="hidden">
     <div class="welcome"><div><div class="eyebrow">GESTÃO DA LOJA</div><h1>Olá, AfroLinda! ✨</h1><p>Seu estoque e catálogo em um só lugar.</p></div><button id="refresh" class="ghost">Atualizar dados</button></div>
     <div class="stats"><article class="stat"><span>Produtos cadastrados</span><strong id="totalProducts">—</strong></article><article class="stat"><span>Disponíveis</span><strong id="availableProducts">—</strong></article><article class="stat"><span>Unidades em estoque</span><strong id="totalStock">—</strong></article><article class="stat"><span>Estoque zerado</span><strong id="outProducts">—</strong></article></div>
-    <nav class="tabs"><button class="tab active" data-tab="products">Produtos e estoque</button><button class="tab" data-tab="categories">Categorias</button></nav>
+    <nav class="tabs"><button class="tab active" data-tab="products">Produtos e estoque</button><button class="tab" data-tab="categories">Categorias</button><button class="tab" data-tab="siteImages">Imagens do site</button></nav>
     <section id="productsPanel" class="panel card">
       <div class="panelHead"><div><h2>Produtos</h2><p>Edite preços, fotos, disponibilidade e quantidades.</p></div><button id="newProduct" class="primary">+ Novo produto</button></div>
       <div class="filters"><input id="search" type="search" placeholder="Buscar produto..."><select id="categoryFilter"><option value="">Todas as categorias</option></select><select id="stockFilter"><option value="">Todos os estoques</option><option value="available">Com estoque</option><option value="empty">Sem estoque</option></select></div>
       <div id="productCards" class="productCards"></div><div class="tableWrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Status</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div>
     </section>
     <section id="categoriesPanel" class="panel card hidden"><div class="panelHead"><div><h2>Categorias</h2><p>Organize a vitrine da loja.</p></div><button id="newCategory" class="primary">+ Nova categoria</button></div><div id="categoryRows" class="categoryList"></div></section>
+    <section id="siteImagesPanel" class="panel card hidden"><div class="panelHead"><div><h2>Imagens institucionais</h2><p>Troque as fotos do manifesto e da nossa história sem mexer no código.</p></div></div><div id="siteImageRows" class="siteImageRows"></div></section>
   </section>
   <p id="toast" class="toast" role="status"></p>
 </main>

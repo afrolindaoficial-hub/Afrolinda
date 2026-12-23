@@ -34,3 +34,8 @@
 .analyticsEmpty,.analyticsNote{font-size:12px;color:var(--muted)}
 .analyticsNote{margin-top:14px;max-width:760px}
 @media(max-width:760px){.analyticsStats{grid-template-columns:repeat(2,minmax(0,1fr))}.analyticsColumns{grid-template-columns:1fr}.panelHead{align-items:flex-start;flex-direction:column}.panelHead select{max-width:100%}}
+
+.productActions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.duplicateProduct{border-color:#c69a3c;color:#68102f;background:#fff8ed}
+.productInfo .duplicateProduct{width:100%;margin-top:8px}
+.duplicateProduct:disabled{opacity:.55;cursor:wait}

@@ -518,3 +518,5 @@ header img,footer img{border-radius:50%}
 .destaques .card{position:relative}
 .destaques .card::before{content:'★ DESTAQUE';display:inline-block;align-self:flex-start;margin:0 0 8px;padding:5px 10px;border-radius:20px;background:#741431;color:#ffe6a0;font-size:.7rem;font-weight:700;letter-spacing:.06em}
 @media(max-width:600px){.destaques{padding:16px 10px;margin:20px 0 26px}}
+
+.product-colors{margin:10px 0 4px}.product-colors>small{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}.color-swatches{display:flex;flex-wrap:wrap;gap:7px}.color-swatch{display:inline-flex;align-items:center;gap:4px;font-size:11px;background:#fff;border:1px solid #e7d9d0;border-radius:20px;padding:3px 7px 3px 4px}.color-swatch i{display:block;width:15px;height:15px;border-radius:50%;border:1px solid #aaa}#itens select{width:100%;padding:9px;border:1px solid #d8c5bb;border-radius:8px;background:#fff;margin:6px 0}

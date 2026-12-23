@@ -52,56 +52,76 @@ async function carregarSupabase() {
     Authorization: 'Bearer ' + SUPABASE_ANON_KEY
   };
 
-  const [prodRes, catRes, colorsRes, linksRes] = await Promise.all([
+  const reserva = ALL.slice();
+  const [prodRes, catRes] = await Promise.all([
     fetch(SUPABASE_URL + '/rest/v1/products?select=*&active=eq.true&order=created_at.desc', { headers }),
-    fetch(SUPABASE_URL + '/rest/v1/categories?select=*&active=eq.true', { headers }),
-    fetch(SUPABASE_URL + '/rest/v1/color_catalog?select=id,code,name,hex,active,position&active=eq.true&order=position', { headers }),
-    fetch(SUPABASE_URL + '/rest/v1/product_colors?select=product_id,color_id', { headers })
+    fetch(SUPABASE_URL + '/rest/v1/categories?select=*&active=eq.true', { headers })
   ]);
-
-  if (!prodRes.ok || !catRes.ok || !colorsRes.ok || !linksRes.ok) throw new Error('Não foi possível consultar o catálogo e as cores');
+  if (!prodRes.ok || !catRes.ok) throw new Error('Não foi possível consultar os produtos e categorias');
 
   const produtos = await prodRes.json();
   const categorias = await catRes.json();
-  const cores = await colorsRes.json();
-  const vinculos = await linksRes.json();
-  const mapaCores = Object.fromEntries(cores.map(c => [c.id, c]));
-  PRODUCT_COLORS = {};
-  vinculos.forEach(v => { const cor = mapaCores[v.color_id]; if (cor) (PRODUCT_COLORS[v.product_id] ||= []).push(cor); });
-  CATS = categorias;
+  if (!Array.isArray(produtos) || !produtos.length) throw new Error('Catálogo do Supabase vazio');
 
-  if (!produtos.length) throw new Error('Catálogo do Supabase vazio');
+  // Cores são carregadas separadamente para uma falha nessa consulta nunca derrubar o catálogo.
+  let cores = [], vinculos = [];
+  try {
+    const [colorsRes, linksRes] = await Promise.all([
+      fetch(SUPABASE_URL + '/rest/v1/color_catalog?select=id,code,name,hex,active,position&active=eq.true&order=position', { headers }),
+      fetch(SUPABASE_URL + '/rest/v1/product_colors?select=product_id,color_id', { headers })
+    ]);
+    if (colorsRes.ok && linksRes.ok) {
+      cores = await colorsRes.json();
+      vinculos = await linksRes.json();
+    }
+  } catch (e) {
+    console.warn('AfroLinda: não foi possível carregar cores vinculadas; mantendo catálogo.', e);
+  }
+
+  const mapaCores = Object.fromEntries((cores || []).map(c => [String(c.id), c]));
+  PRODUCT_COLORS = {};
+  (vinculos || []).forEach(v => {
+    const cor = mapaCores[String(v.color_id)];
+    if (cor) (PRODUCT_COLORS[String(v.product_id)] ||= []).push(cor);
+  });
 
   const mapaCategorias = {};
   categorias.forEach(c => { mapaCategorias[c.id] = c.name; });
+  const reservaPorNome = Object.fromEntries(reserva.map(x => [norm(x.n), x]));
 
   const itens = produtos.map(p => {
-    const categoria = mapaCategorias[p.category_id] || p.category || 'Outros';
-    const imagens = Array.isArray(p.images) ? p.images : [];
-    const foto = p.image_url || imagens[0] || '';
+    const antigo = reservaPorNome[norm(p.name)];
+    const categoria = mapaCategorias[p.category_id] || p.category || antigo?.c || 'Outros';
+    const imagensBanco = [...new Set([p.image_url, ...(Array.isArray(p.images) ? p.images : [])].filter(Boolean))];
+    const imagens = [...new Set([...imagensBanco, ...(antigo?.images || []), ...(antigo?.f ? [antigo.f] : [])])];
+    const coresDoBanco = PRODUCT_COLORS[String(p.id)] || [];
+    const coresLegadas = Array.isArray(p.cores) ? p.cores.map(code => {
+      const found = (cores || []).find(c => norm(c.code) === norm(code));
+      return found || { code: String(code), name: String(code), hex: null };
+    }) : [];
 
     return {
       n: p.name,
-      d: p.description || '',
+      d: p.description || antigo?.d || '',
       c: categoria,
-      p: Number(p.promotional_price) > 0 ? Number(p.promotional_price) : Number(p.price || 0),
+      p: Number(p.promotional_price) > 0 ? Number(p.promotional_price) : Number(p.price || antigo?.p || 0),
       original: Number(p.promotional_price) > 0 ? Number(p.price || 0) : 0,
-      u: p.unit || 'unidade',
-      f: foto,
-      images: [...new Set([p.image_url, ...imagens].filter(Boolean))],
-      pix: Number(p.pix_price || 0),
+      u: p.unit || antigo?.u || 'unidade',
+      f: imagens[0] || '',
+      images: imagens,
+      pix: Number(p.pix_price || antigo?.pix || 0),
       stock: p.stock,
       featured: p.featured === true,
-      colors: PRODUCT_COLORS[p.id] || [],
+      colors: coresDoBanco.length ? coresDoBanco : coresLegadas,
       id: p.id
     };
   });
 
+  CATS = categorias;
   P = itens;
   C = [];
   ALL = itens;
 }
-
 function total() {
   return cart.reduce((s, i) => {
     const p = P_(i);

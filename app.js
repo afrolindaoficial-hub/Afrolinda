@@ -540,11 +540,14 @@ function iniciarManifesto() {
   restart();
 }
 
+async function carregarImagensInstitucionais(){try{const response=await fetch(SUPABASE_URL+'/rest/v1/site_images?select=image_key,image_url',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});if(!response.ok)return;const data=await response.json();if(!Array.isArray(data))return;const images=Object.fromEntries(data.map(x=>[x.image_key,x.image_url]));document.querySelectorAll('#manifesto .manifesto-slide img').forEach((img,i)=>{if(images['frase-'+(i+1)])img.src=images['frase-'+(i+1)];});const founder=document.querySelector('#founderImage');if(founder&&images.gabriela)founder.src=images.gabriela;}catch(e){console.warn('Imagens institucionais:',e);}}
+
 async function iniciar() {
   carregarReserva();
 
   try {
     await carregarSupabase();
+    await carregarImagensInstitucionais();
     console.log('AfroLinda: catálogo carregado do Supabase.');
   } catch (e) {
     console.warn('AfroLinda: usando catálogo de reserva.', e);

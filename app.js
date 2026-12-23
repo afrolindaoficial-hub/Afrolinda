@@ -83,6 +83,7 @@ async function carregarSupabase() {
       images: [...new Set([p.image_url, ...imagens].filter(Boolean))],
       pix: Number(p.pix_price || 0),
       stock: p.stock,
+      featured: p.featured === true,
       id: p.id
     };
   });
@@ -303,6 +304,15 @@ function cat() {
   reset = filtros('#chips', '#lista', P, 'Quero este', passa);
 }
 
+function renderDestaques() {
+  const section = $('#destaques');
+  const list = $('#lista-destaques');
+  if (!section || !list) return;
+  const featured = ALL.filter(x => x.featured === true);
+  section.hidden = featured.length === 0;
+  list.innerHTML = featured.map(x => card(x, 'Quero este')).join('');
+}
+
 function montarLoja() {
   let salvo = [];
   try { salvo = JSON.parse(localStorage.al || '[]'); } catch (e) {}
@@ -310,6 +320,7 @@ function montarLoja() {
   cart = salvo.filter(i => P_(i) && Number(i.q) > 0);
 
   cat();
+  renderDestaques();
 
   function refilter() {
     const on = $('#chips .on')?.textContent;

@@ -1,9 +1,8 @@
 (() => {
-  const cfg = window.SUPABASE_URL && window.SUPABASE_ANON_KEY;
-  if (!cfg) return;
+  if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_ANON_KEY === 'undefined') return;
   const page = /links\.html$/i.test(location.pathname) ? 'links' : 'home';
-  const endpoint = window.SUPABASE_URL.replace(/\/$/,'') + '/rest/v1/analytics_events';
-  const key = window.SUPABASE_ANON_KEY;
+  const endpoint = SUPABASE_URL.replace(/\/$/,'') + '/rest/v1/analytics_events';
+  const key = SUPABASE_ANON_KEY;
   let sessionId;
   try {
     sessionId = sessionStorage.getItem('af_analytics_session');

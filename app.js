@@ -548,14 +548,14 @@ function iniciarCompartilhamentoCatalogo() {
   });
 }
 
-let manifestoDuration=6500;
+let manifestoDurations=[6500,6500,6500,6500,6500];
 function iniciarManifesto() {
   const root=document.querySelector('#manifesto');if(!root)return;
   const slides=[...root.querySelectorAll('.manifesto-slide')],dots=root.querySelector('#manifesto-dots');let current=0,timer;
   dots.innerHTML=slides.map((_,i)=>'<button type="button" aria-label="Ir para a cena '+(i+1)+'" aria-current="'+(i===0?'true':'false')+'"></button>').join('');
   const buttons=[...dots.querySelectorAll('button')];
   const show=n=>{current=(n+slides.length)%slides.length;slides.forEach((slide,i)=>{slide.classList.toggle('active',i===current);slide.setAttribute('aria-hidden',i===current?'false':'true');});buttons.forEach((b,i)=>b.setAttribute('aria-current',i===current?'true':'false'));};
-  const restart=()=>{clearInterval(timer);if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(current+1),manifestoDuration);};
+  const restart=()=>{clearTimeout(timer);if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setTimeout(()=>{show(current+1);restart();},manifestoDurations[current]||6500);};
   root.querySelector('#manifesto-prev').onclick=()=>{show(current-1);restart();};root.querySelector('#manifesto-next').onclick=()=>{show(current+1);restart();};buttons.forEach((b,i)=>b.onclick=()=>{show(i);restart();});
   root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);root.addEventListener('focusin',()=>clearInterval(timer));root.addEventListener('focusout',restart);restart();
 }
@@ -570,7 +570,7 @@ async function carregarManifestoPersonalizado(){
    const slogan=copy.querySelector('.final-slogan');if(slogan)slogan.textContent=s.slogan_text||'';
   }
   const cta=slide.querySelector(':scope > .b');if(cta){cta.textContent=s.button_label||'Conheça nosso catálogo';cta.href=s.button_url||'#catalogo';}
-  if(s.duration_ms)manifestoDuration=Math.max(manifestoDuration,Number(s.duration_ms));
+  if(s.duration_ms)manifestoDurations[s.slide_index]=Math.max(2000,Math.min(20000,Number(s.duration_ms)));
  });
  }catch(e){console.warn('Manifesto personalizado:',e);}
 }

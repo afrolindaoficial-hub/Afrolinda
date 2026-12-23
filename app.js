@@ -246,28 +246,19 @@ $('#itens').oninput = e => {
 
 $('#itens').onchange = e => { if(e.target.dataset.k===undefined)return;cart[e.target.dataset.k].cor=e.target.value;try{localStorage.al=JSON.stringify(cart);}catch(x){}resumo();};
 
+const mediaVideo = url => /\\.(mp4|webm|mov)(\\?|#|$)/i.test(String(url||''));
+const mediaMarkup = (url,alt,thumb=false) => mediaVideo(url) ? '<video '+(thumb?'muted ':'')+(thumb?'':'controls ')+'playsinline preload="metadata" src="'+url+'" aria-label="'+alt+'"></video>' : '<img loading="lazy" src="'+url+'" alt="'+alt+'">';
 const card = (x, txt) => {
   const indisponivel = x.stock !== null && x.stock !== undefined && Number(x.stock) <= 0;
   const gallery = (x.images || (x.f ? [x.f] : [])).filter(Boolean);
-  return `<article class="card">
-    ${x.f ? `<button type="button" class="product-photo" data-gallery-open="${ALL.indexOf(x)}" data-photo-index="0" aria-label="Ampliar fotos de ${x.n}"><img loading="lazy" src="${x.f}" alt="${x.n} — foto principal"></button>` : '<div class="sem">Foto em breve</div>'}
-    ${gallery.length > 1 ? `<div class="card-gallery" aria-label="Fotos de ${x.n}">${gallery.map((url,i)=>`<button type="button" data-gallery-open="${ALL.indexOf(x)}" data-photo-index="${i}" aria-label="Ampliar foto ${i+1} de ${x.n}"><img loading="lazy" src="${url}" alt="${x.n} — foto ${i+1}"></button>`).join('')}</div>` : ''}
-    <h3>${x.n}</h3>
-    <small>${x.d}<br>${x.c}</small>
-    ${x.colors?.length ? `<div class="product-colors"><small>Cores disponíveis:</small><div class="color-swatches">${x.colors.map(c=>`<span class="color-swatch" title="${c.code} · ${c.name}"><i style="background:${c.hex || "#b8a6a0"}"></i><b>${c.code}</b></span>`).join("")}</div></div>` : ""}
-    <div class="preco">
-      ${R(x.p)}
-      <small>
-        ${x.original ? `<del>${R(x.original)}</del> ` : ''}
-        por ${x.u}${x.pix ? '; ' + R(x.pix) + ' no Pix' : ''}
-        ${PRECOS_CONFIRMADOS ? '' : '; confirmar valor'}
-      </small>
-    </div>
-    <button data-i="${ALL.indexOf(x)}" ${indisponivel ? 'disabled' : ''}>
-      ${indisponivel ? 'Indisponível' : txt}
-    </button>
-    <button type="button" class="share-product" data-share-product="${ALL.indexOf(x)}">↗ Compartilhar produto</button>
-  </article>`;
+  return '<article class="card">' +
+    (x.f ? '<div class="product-photo">'+mediaMarkup(x.f,x.n+' — mídia principal')+'</div>' : '<div class="sem">Foto em breve</div>') +
+    (gallery.length > 1 ? '<div class="card-gallery" aria-label="Fotos e vídeos de '+x.n+'">'+gallery.map((url,i)=>'<button type="button" data-gallery-open="'+ALL.indexOf(x)+'" data-photo-index="'+i+'" aria-label="Ampliar mídia '+(i+1)+' de '+x.n+'">'+mediaMarkup(url,x.n+' — mídia '+(i+1),true)+'</button>').join('')+'</div>' : '') +
+    '<h3>'+x.n+'</h3><small>'+x.d+'<br>'+x.c+'</small>' +
+    (x.colors?.length ? '<div class="product-colors"><small>Cores disponíveis:</small><div class="color-swatches">'+x.colors.map(c=>'<span class="color-swatch" title="'+c.code+' · '+c.name+'"><i style="background:'+(c.hex||'#b8a6a0')+'"></i><b>'+c.code+'</b></span>').join('')+'</div></div>' : '') +
+    '<div class="preco">'+R(x.p)+'<small>'+(x.original?'<del>'+R(x.original)+'</del> ':'')+' por '+x.u+(x.pix?'; '+R(x.pix)+' no Pix':'')+(PRECOS_CONFIRMADOS?'':'; confirmar valor')+'</small></div>' +
+    '<button data-i="'+ALL.indexOf(x)+'" '+(indisponivel?'disabled':'')+'>'+(indisponivel?'Indisponível':txt)+'</button>' +
+    '<button type="button" class="share-product" data-share-product="'+ALL.indexOf(x)+'">↗ Compartilhar produto</button></article>';
 };
 function subcategoria(x) {
   const n = norm(x.n);
@@ -516,51 +507,15 @@ function montarLoja() {
  
 function iniciarGaleriaProdutos() {
   if (document.querySelector('#galeria-produto')) return;
-  const dialog = document.createElement('dialog');
-  dialog.id = 'galeria-produto';
-  dialog.className = 'galeria-produto';
-  dialog.innerHTML = `<button type="button" class="galeria-fechar" aria-label="Fechar">×</button>
-    <button type="button" class="galeria-seta anterior" aria-label="Foto anterior">‹</button>
-    <img class="galeria-imagem" alt="Foto ampliada do produto">
-    <button type="button" class="galeria-seta proxima" aria-label="Próxima foto">›</button>
-    <div class="galeria-contador" aria-live="polite"></div>`;
-  document.body.append(dialog);
-  const photo = dialog.querySelector('.galeria-imagem');
-  const counter = dialog.querySelector('.galeria-contador');
-  let images = [], index = 0, touchX = 0;
-  const show = n => {
-    if (!images.length) return;
-    index = (n + images.length) % images.length;
-    photo.src = images[index];
-    counter.textContent = images.length > 1 ? (index + 1) + ' / ' + images.length : '1 / 1';
-    dialog.querySelector('.anterior').hidden = images.length < 2;
-    dialog.querySelector('.proxima').hidden = images.length < 2;
-  };
-  document.addEventListener('click', e => {
-    const trigger = e.target.closest('[data-gallery-open]');
-    if (!trigger) return;
-    const product = ALL[Number(trigger.dataset.galleryOpen)];
-    if (!product) return;
-    images = [...new Set((product.images || [product.f]).filter(Boolean))];
-    if (!images.length) return;
-    show(Number(trigger.dataset.photoIndex || 0));
-    if (!dialog.open) dialog.showModal();
-  });
-  dialog.querySelector('.galeria-fechar').onclick = () => dialog.close();
-  dialog.querySelector('.anterior').onclick = () => show(index - 1);
-  dialog.querySelector('.proxima').onclick = () => show(index + 1);
-  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-  dialog.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') show(index - 1);
-    if (e.key === 'ArrowRight') show(index + 1);
-  });
-  photo.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, {passive:true});
-  photo.addEventListener('touchend', e => {
-    const delta = e.changedTouches[0].clientX - touchX;
-    if (Math.abs(delta) > 45) show(index + (delta < 0 ? 1 : -1));
-  }, {passive:true});
+  const dialog = document.createElement('dialog'); dialog.id='galeria-produto'; dialog.className='galeria-produto';
+  dialog.innerHTML='<button type="button" class="galeria-fechar" aria-label="Fechar">×</button><button type="button" class="galeria-seta anterior" aria-label="Mídia anterior">‹</button><div class="galeria-conteudo"></div><button type="button" class="galeria-seta proxima" aria-label="Próxima mídia">›</button><div class="galeria-contador" aria-live="polite"></div>';
+  document.body.append(dialog); const stage=dialog.querySelector('.galeria-conteudo'),counter=dialog.querySelector('.galeria-contador'); let images=[],index=0,touchX=0;
+  const isVideo=url=>/\\.(mp4|webm|mov)(\\?|#|$)/i.test(String(url||''));
+  const show=n=>{if(!images.length)return;index=(n+images.length)%images.length;stage.innerHTML=isVideo(images[index])?'<video class="galeria-video" controls autoplay playsinline src="'+images[index]+'"></video>':'<img class="galeria-imagem" alt="Mídia ampliada do produto" src="'+images[index]+'">';counter.textContent=(index+1)+' / '+images.length;dialog.querySelector('.anterior').hidden=images.length<2;dialog.querySelector('.proxima').hidden=images.length<2;};
+  document.addEventListener('click',e=>{const trigger=e.target.closest('[data-gallery-open]');if(!trigger)return;const product=ALL[Number(trigger.dataset.galleryOpen)];if(!product)return;images=[...new Set((product.images||[product.f]).filter(Boolean))];if(!images.length)return;show(Number(trigger.dataset.photoIndex||0));if(!dialog.open)dialog.showModal();});
+  dialog.querySelector('.galeria-fechar').onclick=()=>dialog.close();dialog.querySelector('.anterior').onclick=()=>show(index-1);dialog.querySelector('.proxima').onclick=()=>show(index+1);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1);});
+  dialog.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;},{passive:true});dialog.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchX;if(Math.abs(delta)>45)show(index+(delta<0?1:-1));},{passive:true});
 }
-
 function compartilharLink(url, title, text) {
   try {
     if (navigator.share) navigator.share({title, text, url}).catch(e => { if (e?.name !== 'AbortError') window.prompt('Copie o link para compartilhar:', url); });

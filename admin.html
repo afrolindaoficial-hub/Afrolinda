@@ -19,7 +19,7 @@
   <section id="appView" class="hidden">
     <div class="welcome"><div><div class="eyebrow">GESTÃO DA LOJA</div><h1>Olá, AfroLinda! ✨</h1><p>Seu estoque e catálogo em um só lugar.</p></div><button id="refresh" class="ghost">Atualizar dados</button></div>
     <div class="stats"><article class="stat"><span>Produtos cadastrados</span><strong id="totalProducts">—</strong></article><article class="stat"><span>Disponíveis</span><strong id="availableProducts">—</strong></article><article class="stat"><span>Unidades em estoque</span><strong id="totalStock">—</strong></article><article class="stat"><span>Estoque zerado</span><strong id="outProducts">—</strong></article></div>
-    <nav class="tabs"><button class="tab active" data-tab="products">Produtos e estoque</button><button class="tab" data-tab="categories">Categorias</button><button class="tab" data-tab="siteImages">Imagens do site</button></nav>
+    <nav class="tabs"><button class="tab active" data-tab="products">Produtos e estoque</button><button class="tab" data-tab="categories">Categorias</button><button class="tab" data-tab="siteImages">Imagens do site</button><button class="tab" data-tab="analytics">Estatísticas</button></nav>
     <section id="productsPanel" class="panel card">
       <div class="panelHead"><div><h2>Produtos</h2><p>Edite preços, fotos, disponibilidade e quantidades.</p></div><button id="newProduct" class="primary">+ Novo produto</button></div>
       <div class="filters"><input id="search" type="search" placeholder="Buscar produto..."><select id="categoryFilter"><option value="">Todas as categorias</option></select><select id="stockFilter"><option value="">Todos os estoques</option><option value="available">Com estoque</option><option value="empty">Sem estoque</option></select></div>
@@ -27,6 +27,25 @@
     </section>
     <section id="categoriesPanel" class="panel card hidden"><div class="panelHead"><div><h2>Categorias</h2><p>Organize a vitrine da loja.</p></div><button id="newCategory" class="primary">+ Nova categoria</button></div><div id="categoryRows" class="categoryList"></div></section>
     <section id="siteImagesPanel" class="panel card hidden"><div class="panelHead"><div><h2>Imagens institucionais</h2><p>Troque as fotos do manifesto e da nossa história sem mexer no código.</p></div></div><div id="siteImageRows" class="siteImageRows"></div></section>
+    <section id="analyticsPanel" class="panel card hidden">
+      <div class="panelHead"><div><h2>Estatísticas e engajamento</h2><p>Acompanhe visitas, interesse nos produtos e cliques nos canais da AfroLinda.</p></div><select id="analyticsRange" aria-label="Período das estatísticas"><option value="1">Hoje</option><option value="7" selected>Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select></div>
+      <p id="analyticsStatus" class="analyticsStatus">Carregue as estatísticas para visualizar os resultados.</p>
+      <div class="stats analyticsStats">
+        <article class="stat"><span>Visitas ao site e links</span><strong id="anVisits">—</strong></article>
+        <article class="stat"><span>Visualizações do catálogo</span><strong id="anCatalog">—</strong></article>
+        <article class="stat"><span>Interesse em produtos</span><strong id="anProducts">—</strong></article>
+        <article class="stat"><span>Cliques no WhatsApp</span><strong id="anWhats">—</strong></article>
+        <article class="stat"><span>Cliques na página da bio</span><strong id="anLinks">—</strong></article>
+        <article class="stat"><span>Sessões estimadas</span><strong id="anSessions">—</strong></article>
+      </div>
+      <div class="analyticsColumns">
+        <div class="analyticsBox"><h3>Produtos que despertaram interesse</h3><div id="anTopProducts" class="analyticsList"></div></div>
+        <div class="analyticsBox"><h3>Botões mais clicados na bio</h3><div id="anTopLinks" class="analyticsList"></div></div>
+        <div class="analyticsBox"><h3>Origem dos acessos</h3><div id="anSources" class="analyticsList"></div></div>
+      </div>
+      <button type="button" class="ghost" id="refreshAnalytics">Atualizar estatísticas</button>
+      <p class="analyticsNote">Contagem agregada e anônima. Não identificamos nominalmente quem visitou a loja. Os dados começam a ser registrados após a publicação desta ferramenta.</p>
+    </section>
   </section>
   <p id="toast" class="toast" role="status"></p>
 </main>

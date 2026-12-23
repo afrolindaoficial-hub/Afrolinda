@@ -359,3 +359,24 @@ header img,footer img{border-radius:50%}
    background:linear-gradient(145deg,rgba(61,5,27,.94),rgba(111,13,49,.92))!important;
  }
 }
+
+/* Logo oficial no encerramento do manifesto */
+#manifesto .manifesto-final .manifesto-final-logo{
+ display:block!important;
+ width:min(42%,190px)!important;
+ max-width:190px!important;
+ height:auto!important;
+ max-height:125px!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ margin:0 auto 8px!important;
+ background:transparent!important;
+ filter:drop-shadow(0 3px 8px rgba(0,0,0,.22))!important;
+}
+@media(max-width:860px){
+ #manifesto .manifesto-final .manifesto-final-logo{
+   width:min(48%,165px)!important;
+   max-height:110px!important;
+   margin:0 auto 5px!important;
+ }
+}

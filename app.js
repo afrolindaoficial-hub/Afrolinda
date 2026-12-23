@@ -403,7 +403,7 @@ function montarLoja() {
   ).join('');
 
   $('#fotos').innerHTML = [1, 2, 3, 4].map(n =>
-    `<img src="https://azeugral.github.io/afrolinda/img/frase-${n}.webp" alt="Mulher negra em foto da campanha AfroLinda">`
+    `<img src="img/frase-${n}.webp" alt="Mulher negra em foto da campanha AfroLinda">`
   ).join('');
 
   draw();

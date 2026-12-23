@@ -548,37 +548,32 @@ function iniciarCompartilhamentoCatalogo() {
   });
 }
 
+let manifestoDuration=6500;
 function iniciarManifesto() {
-  const root = document.querySelector('#manifesto');
-  if (!root) return;
-  const slides = [...root.querySelectorAll('.manifesto-slide')];
-  const dots = root.querySelector('#manifesto-dots');
-  let current = 0;
-  let timer;
-  dots.innerHTML = slides.map((_,i) => `<button type="button" aria-label="Ir para a cena ${i+1}" aria-current="${i===0?'true':'false'}"></button>`).join('');
-  const buttons = [...dots.querySelectorAll('button')];
-  const show = n => {
-    current = (n + slides.length) % slides.length;
-    slides.forEach((slide,i) => {
-      slide.classList.toggle('active',i===current);
-      slide.setAttribute('aria-hidden',i===current?'false':'true');
-    });
-    buttons.forEach((button,i) => button.setAttribute('aria-current',i===current?'true':'false'));
-  };
-  const restart = () => {
-    clearInterval(timer);
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(()=>show(current+1),6500);
-  };
-  root.querySelector('#manifesto-prev').onclick=()=>{show(current-1);restart();};
-  root.querySelector('#manifesto-next').onclick=()=>{show(current+1);restart();};
-  buttons.forEach((button,i)=>button.onclick=()=>{show(i);restart();});
-  root.addEventListener('mouseenter',()=>clearInterval(timer));
-  root.addEventListener('mouseleave',restart);
-  root.addEventListener('focusin',()=>clearInterval(timer));
-  root.addEventListener('focusout',restart);
-  restart();
+  const root=document.querySelector('#manifesto');if(!root)return;
+  const slides=[...root.querySelectorAll('.manifesto-slide')],dots=root.querySelector('#manifesto-dots');let current=0,timer;
+  dots.innerHTML=slides.map((_,i)=>'<button type="button" aria-label="Ir para a cena '+(i+1)+'" aria-current="'+(i===0?'true':'false')+'"></button>').join('');
+  const buttons=[...dots.querySelectorAll('button')];
+  const show=n=>{current=(n+slides.length)%slides.length;slides.forEach((slide,i)=>{slide.classList.toggle('active',i===current);slide.setAttribute('aria-hidden',i===current?'false':'true');});buttons.forEach((b,i)=>b.setAttribute('aria-current',i===current?'true':'false'));};
+  const restart=()=>{clearInterval(timer);if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(current+1),manifestoDuration);};
+  root.querySelector('#manifesto-prev').onclick=()=>{show(current-1);restart();};root.querySelector('#manifesto-next').onclick=()=>{show(current+1);restart();};buttons.forEach((b,i)=>b.onclick=()=>{show(i);restart();});
+  root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);root.addEventListener('focusin',()=>clearInterval(timer));root.addEventListener('focusout',restart);restart();
 }
-
+async function carregarManifestoPersonalizado(){
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/manifesto_slides?select=*&order=slide_index',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});if(!r.ok)return;const rows=await r.json();if(!Array.isArray(rows)||!rows.length)return;
+ rows.forEach(s=>{const slide=document.querySelectorAll('#manifesto .manifesto-slide')[s.slide_index];if(!slide)return;
+  if(s.image_url){const img=slide.querySelector('img');if(img)img.src=s.image_url;}
+  const copy=slide.querySelector('.manifesto-copy');if(copy){copy.style.setProperty('--slide-bg',s.background_color||'#4e0a24');copy.style.setProperty('--slide-text',s.text_color||'#f6d36a');copy.style.setProperty('--slide-strike',s.strike_color||'#d4a542');
+   const said=copy.querySelector('.said');if(said){said.textContent=s.said_text||'';said.style.display=s.said_text?'':'none';}
+   const answer=copy.querySelector('.answer');if(answer){answer.textContent=s.answer_text||'';if(s.emphasis_text){const em=document.createElement('em');em.textContent=s.emphasis_text;answer.append(' ',em);}}
+   const support=copy.querySelector('.final-support');if(support)support.textContent=s.support_text||'';
+   const slogan=copy.querySelector('.final-slogan');if(slogan)slogan.textContent=s.slogan_text||'';
+  }
+  const cta=slide.querySelector(':scope > .b');if(cta){cta.textContent=s.button_label||'Conheça nosso catálogo';cta.href=s.button_url||'#catalogo';}
+  if(s.duration_ms)manifestoDuration=Math.max(manifestoDuration,Number(s.duration_ms));
+ });
+ }catch(e){console.warn('Manifesto personalizado:',e);}
+}
 async function carregarImagensInstitucionais(){try{const response=await fetch(SUPABASE_URL+'/rest/v1/site_images?select=image_key,image_url',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});if(!response.ok)return;const data=await response.json();if(!Array.isArray(data))return;const images=Object.fromEntries(data.map(x=>[x.image_key,x.image_url]));document.querySelectorAll('#manifesto .manifesto-slide img').forEach((img,i)=>{if(images['frase-'+(i+1)])img.src=images['frase-'+(i+1)];});const founder=document.querySelector('#founderImage');if(founder&&images.gabriela)founder.src=images.gabriela;}catch(e){console.warn('Imagens institucionais:',e);}}
 
 async function iniciar() {
@@ -587,6 +582,7 @@ async function iniciar() {
   try {
     await carregarSupabase();
     await carregarImagensInstitucionais();
+    await carregarManifestoPersonalizado();
     console.log('AfroLinda: catálogo carregado do Supabase.');
   } catch (e) {
     console.warn('AfroLinda: usando catálogo de reserva.', e);

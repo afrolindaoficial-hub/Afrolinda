@@ -131,6 +131,26 @@ Gostaria de confirmar a disponibilidade dos produtos e combinar minha entrega.
 Obrigada!`;
 }
 
+function atualizarInfoRota() {
+  const cid = $('#cidade').value;
+  const info = $('#infoRota');
+  if (!info) return;
+  if (!cid) {
+    info.innerHTML = 'Selecione sua cidade para consultar os dias e valores de entrega.';
+    return;
+  }
+  if (!ROTAS[cid]) {
+    info.innerHTML = '<strong>Outra cidade</strong><br>Consulte a AfroLinda pelo WhatsApp para confirmar disponibilidade, dia e taxa de entrega.';
+    return;
+  }
+  const [dia, limite, taxaFora] = ROTAS[cid];
+  const diaRota = dia === 'Todos os dias' ? 'Todos os dias' : dia;
+  const fora = limite
+    ? `Em outro dia: pedidos acima de ${R(limite)} têm taxa de ${R(taxaFora)}. Abaixo desse valor, a entrega fica disponível somente no dia da rota.`
+    : 'Entrega disponível todos os dias.';
+  info.innerHTML = `<strong>📍 ${cid}</strong><br><strong>Dia da rota:</strong> ${diaRota}<br><strong>No dia da rota:</strong> compras de R$ 50,00 ou mais têm entrega grátis. Abaixo de R$ 50,00, taxa de R$ 8,00.<br>${fora}`;
+}
+
 function bloqueio() {
   const cid = $('#cidade').value;
 
@@ -349,6 +369,9 @@ function montarLoja() {
   $('#cidade').innerHTML = '<option value="">Selecione sua cidade</option>' +
     [...Object.keys(ROTAS), 'Outra cidade'].map(c => `<option>${c}</option>`).join('');
 
+  $('#cidade').onchange = () => { atualizarInfoRota(); resumo(); };
+  $('#quando').onchange = resumo;
+  atualizarInfoRota();
   $('#f').oninput = resumo;
 
   $('#f').onsubmit = e => {

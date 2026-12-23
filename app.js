@@ -80,6 +80,7 @@ async function carregarSupabase() {
       original: Number(p.promotional_price) > 0 ? Number(p.price || 0) : 0,
       u: p.unit || 'unidade',
       f: foto,
+      images: [...new Set([p.image_url, ...imagens].filter(Boolean))],
       pix: Number(p.pix_price || 0),
       stock: p.stock,
       id: p.id
@@ -196,24 +197,25 @@ $('#itens').onclick = e => {
 
 const card = (x, txt) => {
   const indisponivel = x.stock !== null && x.stock !== undefined && Number(x.stock) <= 0;
-  return `<article class="card">
-    ${x.f ? `<img loading="lazy" src="${x.f}" alt="${x.n}">` : '<div class="sem">Foto em breve</div>'}
-    <h3>${x.n}</h3>
-    <small>${x.d}<br>${x.c}</small>
+  const gallery = (x.images || (x.f ? [x.f] : [])).filter(Boolean);
+  return \`<article class="card">
+    \${x.f ? \`<img loading="lazy" src="\${x.f}" alt="\${x.n}">\` : '<div class="sem">Foto em breve</div>'}
+    \${gallery.length > 1 ? \`<div class="card-gallery">\${gallery.map((url,i)=>\`<img loading="lazy" src="\${url}" alt="\${x.n} — foto \${i+1}">\`).join('')}</div>\` : ''}
+    <h3>\${x.n}</h3>
+    <small>\${x.d}<br>\${x.c}</small>
     <div class="preco">
-      ${R(x.p)}
+      \${R(x.p)}
       <small>
-        ${x.original ? `<del>${R(x.original)}</del> ` : ''}
-        por ${x.u}${x.pix ? '; ' + R(x.pix) + ' no Pix' : ''}
-        ${PRECOS_CONFIRMADOS ? '' : '; confirmar valor'}
+        \${x.original ? \`<del>\${R(x.original)}</del> \` : ''}
+        por \${x.u}\${x.pix ? '; ' + R(x.pix) + ' no Pix' : ''}
+        \${PRECOS_CONFIRMADOS ? '' : '; confirmar valor'}
       </small>
     </div>
-    <button data-i="${ALL.indexOf(x)}" ${indisponivel ? 'disabled' : ''}>
-      ${indisponivel ? 'Indisponível' : txt}
+    <button data-i="\${ALL.indexOf(x)}" \${indisponivel ? 'disabled' : ''}>
+      \${indisponivel ? 'Indisponível' : txt}
     </button>
-  </article>`;
+  </article>\`;
 };
-
 function filtros(chips, lista, arr, txt, extra) {
   let cat = 'Todos';
   const el = $(chips);

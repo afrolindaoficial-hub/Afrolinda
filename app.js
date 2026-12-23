@@ -213,8 +213,8 @@ const card = (x, txt) => {
   const indisponivel = x.stock !== null && x.stock !== undefined && Number(x.stock) <= 0;
   const gallery = (x.images || (x.f ? [x.f] : [])).filter(Boolean);
   return `<article class="card">
-    ${x.f ? `<img loading="lazy" src="${x.f}" alt="${x.n}">` : '<div class="sem">Foto em breve</div>'}
-    ${gallery.length > 1 ? `<div class="card-gallery">${gallery.map((url,i)=>`<img loading="lazy" src="${url}" alt="${x.n} — foto ${i+1}">`).join('')}</div>` : ''}
+    ${x.f ? `<button type="button" class="product-photo" data-gallery-open="${ALL.indexOf(x)}" data-photo-index="0" aria-label="Ampliar fotos de ${x.n}"><img loading="lazy" src="${x.f}" alt="${x.n} — foto principal"></button>` : '<div class="sem">Foto em breve</div>'}
+    ${gallery.length > 1 ? `<div class="card-gallery" aria-label="Fotos de ${x.n}">${gallery.map((url,i)=>`<button type="button" data-gallery-open="${ALL.indexOf(x)}" data-photo-index="${i}" aria-label="Ampliar foto ${i+1} de ${x.n}"><img loading="lazy" src="${url}" alt="${x.n} — foto ${i+1}"></button>`).join('')}</div>` : ''}
     <h3>${x.n}</h3>
     <small>${x.d}<br>${x.c}</small>
     <div class="preco">
@@ -428,6 +428,54 @@ function montarLoja() {
   });
 }
 
+ 
+function iniciarGaleriaProdutos() {
+  if (document.querySelector('#galeria-produto')) return;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'galeria-produto';
+  dialog.className = 'galeria-produto';
+  dialog.innerHTML = `<button type="button" class="galeria-fechar" aria-label="Fechar">×</button>
+    <button type="button" class="galeria-seta anterior" aria-label="Foto anterior">‹</button>
+    <img class="galeria-imagem" alt="Foto ampliada do produto">
+    <button type="button" class="galeria-seta proxima" aria-label="Próxima foto">›</button>
+    <div class="galeria-contador" aria-live="polite"></div>`;
+  document.body.append(dialog);
+  const photo = dialog.querySelector('.galeria-imagem');
+  const counter = dialog.querySelector('.galeria-contador');
+  let images = [], index = 0, touchX = 0;
+  const show = n => {
+    if (!images.length) return;
+    index = (n + images.length) % images.length;
+    photo.src = images[index];
+    counter.textContent = images.length > 1 ? (index + 1) + ' / ' + images.length : '1 / 1';
+    dialog.querySelector('.anterior').hidden = images.length < 2;
+    dialog.querySelector('.proxima').hidden = images.length < 2;
+  };
+  document.addEventListener('click', e => {
+    const trigger = e.target.closest('[data-gallery-open]');
+    if (!trigger) return;
+    const product = ALL[Number(trigger.dataset.galleryOpen)];
+    if (!product) return;
+    images = [...new Set((product.images || [product.f]).filter(Boolean))];
+    if (!images.length) return;
+    show(Number(trigger.dataset.photoIndex || 0));
+    if (!dialog.open) dialog.showModal();
+  });
+  dialog.querySelector('.galeria-fechar').onclick = () => dialog.close();
+  dialog.querySelector('.anterior').onclick = () => show(index - 1);
+  dialog.querySelector('.proxima').onclick = () => show(index + 1);
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+  photo.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, {passive:true});
+  photo.addEventListener('touchend', e => {
+    const delta = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(delta) > 45) show(index + (delta < 0 ? 1 : -1));
+  }, {passive:true});
+}
+
 function iniciarCompartilhamentoCatalogo() {
   const botao = document.querySelector('#compartilhar-catalogo');
   if (!botao) return;
@@ -494,6 +542,7 @@ async function iniciar() {
   montarLoja();
   iniciarManifesto();
   iniciarCompartilhamentoCatalogo();
+  iniciarGaleriaProdutos();
 }
 
 iniciar();
